@@ -125,17 +125,21 @@ export const SellerDashboard: React.FC = () => {
     }
   };
 
+  const storePresets = [
+    { name: 'Indiranagar (12th Main)', address: '84, 12th Main Road, HAL 2nd Stage, Indiranagar, Bengaluru', lat: 12.9716, lng: 77.6412 },
+    { name: 'Koramangala (4th Block)', address: '22, 80 Feet Road, Koramangala 4th Block, Bengaluru', lat: 12.9352, lng: 77.6245 },
+    { name: 'HSR Layout (Sector 1)', address: '14, 27th Main Rd, HSR Layout Sector 1, Bengaluru', lat: 12.9116, lng: 77.6389 },
+    { name: 'Jayanagar (4th Block)', address: 'Shop 12, 11th Main Rd, Jayanagar 4th Block, Bengaluru', lat: 12.9298, lng: 77.5833 },
+  ];
+
   return (
     <div className="space-y-8">
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-slate-900 rounded-3xl p-8 text-white shadow-lg shadow-blue-700/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>
-          <span className="px-3 py-1 bg-white/20 rounded-full text-xs font-semibold backdrop-blur-md uppercase tracking-wider">
-            Seller Portal
-          </span>
-          <h1 className="text-3xl font-black mt-2 tracking-tight">Merchant & Fulfillment Hub</h1>
+          <h1 className="text-3xl font-black tracking-tight">Your Neighborhood Storefront</h1>
           <p className="text-blue-100 text-sm mt-1 max-w-xl">
-            List your store inventory. When customers order, a commuter traveling along the route will pick up the package using your secure Pickup OTP.
+            Sell directly to nearby customers without steep commission surcharges. Commuters passing by your counter pick up packages and deliver them along their route.
           </p>
         </div>
 
@@ -144,7 +148,7 @@ export const SellerDashboard: React.FC = () => {
           className="px-5 py-3 bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-white font-bold text-sm rounded-2xl shadow-lg shadow-emerald-500/25 flex items-center gap-2 transition-all cursor-pointer"
         >
           <PlusCircle className="w-5 h-5" />
-          <span>{showAddForm ? 'Close Form' : 'List New Product'}</span>
+          <span>{showAddForm ? 'Close Form' : 'List an Item for Sale'}</span>
         </button>
       </div>
 
@@ -160,7 +164,7 @@ export const SellerDashboard: React.FC = () => {
         <div className="bg-white rounded-3xl p-6 shadow-md border border-blue-200 animate-in fade-in duration-200">
           <div className="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
             <Store className="w-5 h-5 text-blue-600" />
-            <h2 className="text-lg font-bold text-slate-900">Publish New Local Inventory</h2>
+            <h2 className="text-lg font-bold text-slate-900">List an Item from Your Shop</h2>
           </div>
 
           {errorMsg && (
@@ -169,6 +173,30 @@ export const SellerDashboard: React.FC = () => {
               <span>{errorMsg}</span>
             </div>
           )}
+
+          {/* Quick Store Location Presets */}
+          <div className="mb-4">
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Popular Store Pickup Locality Presets
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {storePresets.map((preset) => (
+                <button
+                  key={preset.name}
+                  type="button"
+                  onClick={() => {
+                    setPickupAddress(preset.address);
+                    setPickupLat(preset.lat);
+                    setPickupLng(preset.lng);
+                  }}
+                  className="p-2.5 bg-blue-50/60 hover:bg-blue-100/80 border border-blue-200 rounded-xl text-left transition-all cursor-pointer"
+                >
+                  <div className="font-bold text-xs text-blue-950 truncate">{preset.name}</div>
+                  <div className="text-[10px] text-blue-700 truncate">{preset.address}</div>
+                </button>
+              ))}
+            </div>
+          </div>
 
           <form onSubmit={handleCreateProduct} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -357,7 +385,7 @@ export const SellerDashboard: React.FC = () => {
                       className="px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-xs font-bold border border-emerald-200 flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <KeyRound className="w-4 h-4 text-emerald-600" />
-                      <span>{revealedPickupOtp[order.id] ? `Pickup OTP: ${revealedPickupOtp[order.id]}` : 'Reveal Pickup OTP'}</span>
+                      <span>{revealedPickupOtp[order.id] ? `Handover Code: ${revealedPickupOtp[order.id]}` : 'Show Pickup Handover Code'}</span>
                     </button>
                   )}
 
@@ -365,7 +393,7 @@ export const SellerDashboard: React.FC = () => {
                     to={`/tracking/${order.id}`}
                     className="px-3.5 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold border border-slate-200 flex items-center gap-1.5 transition-colors"
                   >
-                    Chat & Status
+                    Chat with Courier
                   </Link>
                 </div>
               </div>

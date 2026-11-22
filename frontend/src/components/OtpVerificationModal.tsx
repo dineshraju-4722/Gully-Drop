@@ -100,9 +100,11 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
             </div>
             <div>
               <h2 className="text-xl font-bold">
-                {otpType === 'PICKUP' ? 'Verify Pickup Handoff' : 'Complete Delivery Handoff'}
+                {otpType === 'PICKUP' ? 'Store Package Handover' : 'Customer Delivery Handover'}
               </h2>
-              <p className="text-xs opacity-90">Order #{orderId} Dual-OTP Security</p>
+              <p className="text-xs opacity-90">
+                {otpType === 'PICKUP' ? 'Confirm parcel collection from shop' : 'Confirm customer received the package'}
+              </p>
             </div>
           </div>
           <button
@@ -130,7 +132,7 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              {otpType === 'PICKUP' ? 'Ask Seller for Pickup OTP' : 'Ask Buyer for Delivery OTP'}
+              {otpType === 'PICKUP' ? 'Enter the secret handover code from shopkeeper' : 'Enter the secret delivery code from customer'}
             </label>
             <input
               type="text"
@@ -138,15 +140,20 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
               maxLength={6}
               value={otp}
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-              placeholder="e.g. 123456"
+              placeholder="e.g. 4892"
               className="w-full text-center tracking-widest text-2xl font-black px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:bg-white text-slate-800 font-mono"
             />
+            <p className="text-[11px] text-slate-400 mt-1">
+              {otpType === 'PICKUP'
+                ? 'The shopkeeper can find this code under "Show Handover Code" on their screen.'
+                : 'The customer can find this code under "Show Secret Drop Code" on their orders screen.'}
+            </p>
           </div>
 
           {/* Photo Evidence Upload */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Package Photo Proof (Optional / Recommended)
+              Package Photo Proof (Recommended for Trust Score)
             </label>
             <label className="border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-4 flex flex-col items-center justify-center gap-1.5 cursor-pointer bg-slate-50/50 hover:bg-emerald-50/20 transition-all">
               <Camera className="w-5 h-5 text-slate-400" />

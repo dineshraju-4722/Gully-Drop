@@ -41,19 +41,19 @@ export const LoginPage: React.FC = () => {
       <div className="w-full max-w-md">
         {/* Brand header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-500 text-white font-black text-2xl shadow-lg shadow-emerald-500/30 mb-3">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white font-black text-2xl shadow-lg shadow-emerald-500/30 mb-3">
             GD
           </div>
           <h1 className="text-3xl font-extrabold text-white tracking-tight">GullyDrop</h1>
-          <p className="text-slate-400 text-sm mt-1">Crowd-Sourced Hyperlocal Delivery</p>
+          <p className="text-slate-300 text-sm mt-1">Neighborhood peer-to-peer delivery on daily routes</p>
         </div>
 
         {/* Card */}
         <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl p-8 border border-white/20">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold text-slate-800">Sign In</h2>
+            <h2 className="text-xl font-bold text-slate-800">Welcome Back</h2>
             <span className="text-xs font-semibold px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-full border border-emerald-100">
-              Live Network
+              Community Network
             </span>
           </div>
 

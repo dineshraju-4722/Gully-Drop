@@ -84,8 +84,8 @@ export const KycModal: React.FC<KycModalProps> = ({ isOpen, onClose }) => {
               <ShieldCheck className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h2 className="text-xl font-bold">Identity & KYC</h2>
-              <p className="text-xs text-blue-100">Required for commuter order deliveries</p>
+              <h2 className="text-xl font-bold">Neighbor Identity Verification</h2>
+              <p className="text-xs text-blue-100">Keeping deliveries safe & reliable</p>
             </div>
           </div>
           <button
@@ -97,11 +97,21 @@ export const KycModal: React.FC<KycModalProps> = ({ isOpen, onClose }) => {
         </div>
 
         <div className="p-6 space-y-5">
+          {/* Why verify banner */}
+          <div className="p-3.5 bg-blue-50/70 border border-blue-200/80 rounded-2xl text-xs text-blue-950 flex items-start gap-2.5">
+            <Sparkles className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+            <p className="leading-relaxed">
+              <span className="font-bold">Why verify?</span> We verify commuters to keep local deliveries safe. Verified neighbors unlock delivery rewards on all orders and get matched first along their commute corridors.
+            </p>
+          </div>
+
           {/* Status pill */}
           <div className="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-2xl">
             <div>
-              <div className="text-xs text-slate-500 font-medium">Current Status</div>
-              <div className="text-sm font-bold text-slate-800">{user.kycStatus}</div>
+              <div className="text-xs text-slate-500 font-medium">Your Verification Status</div>
+              <div className="text-sm font-bold text-slate-800">
+                {user.kycStatus === 'VERIFIED' ? 'Verified Neighbor' : user.kycStatus === 'PENDING' ? 'Under Review' : 'Not Verified'}
+              </div>
             </div>
             <span
               className={`px-3 py-1 rounded-full text-xs font-bold ${
@@ -112,7 +122,7 @@ export const KycModal: React.FC<KycModalProps> = ({ isOpen, onClose }) => {
                   : 'bg-rose-100 text-rose-800'
               }`}
             >
-              {user.kycStatus}
+              {user.kycStatus === 'VERIFIED' ? 'Verified' : user.kycStatus}
             </span>
           </div>
 

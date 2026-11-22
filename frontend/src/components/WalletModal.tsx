@@ -54,8 +54,8 @@ export const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => 
               <WalletIcon className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h2 className="text-xl font-bold">GullyDrop Wallet</h2>
-              <p className="text-xs text-emerald-100">Escrow Protected Internal Ledger</p>
+              <h2 className="text-xl font-bold">GullyDrop Safe Wallet</h2>
+              <p className="text-xs text-emerald-100">Zero-risk escrow settlement</p>
             </div>
           </div>
           <button
@@ -66,10 +66,18 @@ export const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => 
           </button>
         </div>
 
+        {/* Explainer Callout */}
+        <div className="mx-6 mt-4 p-3.5 bg-emerald-50/70 border border-emerald-200/80 rounded-2xl text-xs text-emerald-900 flex items-start gap-2.5">
+          <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+          <p className="leading-relaxed">
+            <span className="font-bold">How escrow protects you:</span> Payment is safely reserved when you order. The store and neighbor courier receive their payout only after you verify the delivery with your secret 4-digit code.
+          </p>
+        </div>
+
         {/* Balance cards */}
         <div className="p-6 pb-2 grid grid-cols-2 gap-4">
           <div className="bg-emerald-50/80 border border-emerald-100 rounded-2xl p-4">
-            <span className="text-xs font-semibold text-emerald-700 uppercase tracking-wider block mb-1">
+            <span className="text-xs font-semibold text-emerald-700 block mb-1">
               Available Balance
             </span>
             <div className="text-2xl font-black text-emerald-950">
@@ -79,19 +87,19 @@ export const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => 
           </div>
 
           <div className="bg-amber-50/80 border border-amber-100 rounded-2xl p-4">
-            <span className="text-xs font-semibold text-amber-700 uppercase tracking-wider block mb-1">
-              Locked Escrow
+            <span className="text-xs font-semibold text-amber-700 block mb-1">
+              Protected in Escrow
             </span>
             <div className="text-2xl font-black text-amber-950">
               ₹{wallet?.lockedEscrowBalance != null ? Number(wallet.lockedEscrowBalance).toFixed(2) : '0.00'}
             </div>
-            <span className="text-[11px] text-amber-600">Held in transit handoffs</span>
+            <span className="text-[11px] text-amber-600">Reserved for orders in transit</span>
           </div>
         </div>
 
         {/* Quick Top-Up */}
         <div className="p-6 py-4 border-b border-slate-100">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+          <h3 className="text-xs font-bold text-slate-700 mb-3">
             Add Demo Funds (Instant Top-Up)
           </h3>
           <div className="flex items-center gap-2">

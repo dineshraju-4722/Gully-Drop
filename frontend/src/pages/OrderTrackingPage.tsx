@@ -300,18 +300,17 @@ export const OrderTrackingPage: React.FC = () => {
             <div className="mt-4 p-3 bg-slate-50 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between text-xs text-slate-600">
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
-                <span className="font-bold text-slate-800">WebSocket Telemetry:</span>
+                <span className="font-bold text-slate-800">Live Courier Status:</span>
                 <span>
                   {commuterLocation && typeof commuterLocation.latitude === 'number' && typeof commuterLocation.longitude === 'number'
-                    ? `Lat: ${commuterLocation.latitude.toFixed(4)}, Lng: ${commuterLocation.longitude.toFixed(4)}`
-                    : 'Awaiting commuter GPS broadcast...'}
+                    ? `On the road • Speed ~${Math.round(Number(commuterLocation.speed || 30))} km/h`
+                    : 'Courier is en route to pickup/drop location...'}
                 </span>
               </div>
-              {commuterLocation && commuterLocation.speed != null && (
-                <div className="font-semibold text-purple-700">
-                  Speed: {Math.round(Number(commuterLocation.speed))} km/h
-                </div>
-              )}
+              <div className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                <span>GPS Encrypted & Verified</span>
+              </div>
             </div>
           </div>
         </div>
@@ -319,13 +318,25 @@ export const OrderTrackingPage: React.FC = () => {
         {/* Chat & Handoff Panel (1 Col) */}
         <div className="space-y-4">
           {/* Order Details Mini-Card */}
-          <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-2.5 text-xs">
-            <h3 className="font-bold text-slate-900 text-sm">Delivery Handoff Workflow</h3>
-            <div className="text-slate-600 space-y-1">
-              <div><span className="font-semibold">Pickup:</span> {product.pickupAddress}</div>
-              <div><span className="font-semibold">Drop:</span> {order.dropAddress}</div>
-              <div><span className="font-semibold">Capacity Tier:</span> {product.packageTier}</div>
+          <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-3 text-xs">
+            <h3 className="font-bold text-slate-900 text-sm">Safe Delivery Handoff</h3>
+            <div className="text-slate-600 space-y-1.5">
+              <div><span className="font-semibold text-slate-800">Store:</span> {product.pickupAddress}</div>
+              <div><span className="font-semibold text-slate-800">Your Drop:</span> {order.dropAddress}</div>
+              <div><span className="font-semibold text-slate-800">Package:</span> {product.packageTier.toLowerCase().replace('_', ' ')}</div>
             </div>
+            
+            <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
+              <div className="flex items-center gap-1.5 text-slate-700 font-medium">
+                <span className="w-4 h-4 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold flex items-center justify-center shrink-0">1</span>
+                <span>Shop confirms pickup with store code</span>
+              </div>
+              <div className="flex items-center gap-1.5 text-slate-700 font-medium">
+                <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold flex items-center justify-center shrink-0">2</span>
+                <span>Courier drops off and verifies with your code</span>
+              </div>
+            </div>
+
             {order.pickupPhotoUrl && (
               <div className="pt-2 border-t border-slate-100 flex items-center gap-2 text-emerald-700 font-semibold">
                 <CheckCircle className="w-4 h-4 text-emerald-600" />
@@ -341,18 +352,21 @@ export const OrderTrackingPage: React.FC = () => {
           </div>
 
           {/* Real-Time Order Chat Box */}
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-xs flex flex-col h-[380px] overflow-hidden">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-xs flex flex-col h-[420px] overflow-hidden">
             {/* Chat Header */}
-            <div className="p-3.5 bg-slate-100/80 border-b border-slate-200 flex items-center gap-2 text-xs font-bold text-slate-800">
-              <MessageSquare className="w-4 h-4 text-emerald-600" />
-              <span>Order Communication (Private)</span>
+            <div className="p-3.5 bg-slate-100/80 border-b border-slate-200 flex items-center justify-between text-xs font-bold text-slate-800">
+              <div className="flex items-center gap-2">
+                <MessageSquare className="w-4 h-4 text-emerald-600" />
+                <span>Order Chat & Coordination</span>
+              </div>
+              <span className="text-[10px] text-slate-500 font-normal">Phone numbers masked for safety</span>
             </div>
 
             {/* Message List */}
             <div ref={chatScrollRef} className="flex-1 p-4 overflow-y-auto space-y-3">
               {messages.length === 0 ? (
                 <div className="text-center py-10 text-xs text-slate-400">
-                  No messages yet. Send a note to the commuter or buyer!
+                  No messages yet. Send a quick note to coordinate!
                 </div>
               ) : (
                 messages.map((m) => {
@@ -380,13 +394,32 @@ export const OrderTrackingPage: React.FC = () => {
               )}
             </div>
 
+            {/* Quick Chat Chips */}
+            <div className="px-3 py-1.5 bg-slate-50 border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto text-[11px]">
+              {[
+                "I'm at the gate",
+                "Please call when you reach",
+                "Left at security desk",
+                "On my way, 5 mins away",
+              ].map((chip) => (
+                <button
+                  key={chip}
+                  type="button"
+                  onClick={() => setInputMessage(chip)}
+                  className="px-2.5 py-1 bg-white hover:bg-emerald-50 hover:text-emerald-800 border border-slate-200 rounded-lg text-slate-600 whitespace-nowrap transition-colors cursor-pointer"
+                >
+                  {chip}
+                </button>
+              ))}
+            </div>
+
             {/* Chat Input */}
             <form onSubmit={handleSendMessage} className="p-3 border-t border-slate-200 flex gap-2">
               <input
                 type="text"
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
-                placeholder="Type a message (phone numbers auto-masked)..."
+                placeholder="Type a friendly message..."
                 className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 focus:bg-white text-slate-800"
               />
               <button

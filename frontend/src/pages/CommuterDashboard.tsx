@@ -133,17 +133,49 @@ export const CommuterDashboard: React.FC = () => {
 
   const canAccept = user?.kycStatus === 'VERIFIED';
 
+  const popularCorridors = [
+    {
+      name: 'Indiranagar ↔ HSR Layout',
+      desc: 'Via 100ft Rd & Intermediate Ring Rd',
+      originLat: 12.9784,
+      originLng: 77.6408,
+      destLat: 12.9116,
+      destLng: 77.6389,
+    },
+    {
+      name: 'Koramangala ↔ Whitefield',
+      desc: 'Via Marathahalli & Old Airport Rd',
+      originLat: 12.9352,
+      originLng: 77.6245,
+      destLat: 12.9866,
+      destLng: 77.7381,
+    },
+    {
+      name: 'HSR Layout ↔ Bellandur EcoSpace',
+      desc: 'Via Outer Ring Rd (ORR Corridor)',
+      originLat: 12.9116,
+      originLng: 77.6389,
+      destLat: 12.9255,
+      destLng: 77.6841,
+    },
+    {
+      name: 'Malleshwaram ↔ MG Road / CBD',
+      desc: 'Via Sankey Rd & Central Business District',
+      originLat: 13.0031,
+      originLng: 77.5643,
+      destLat: 12.9754,
+      destLng: 77.6066,
+    },
+  ];
+
   return (
     <div className="space-y-8">
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-purple-700 via-indigo-700 to-slate-900 rounded-3xl p-8 text-white shadow-lg shadow-purple-700/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>
-          <span className="px-3 py-1 bg-white/20 rounded-full text-xs font-semibold backdrop-blur-md uppercase tracking-wider">
-            Commuter Dashboard
-          </span>
-          <h1 className="text-3xl font-black mt-2 tracking-tight">Earn While You Commute</h1>
+          <h1 className="text-3xl font-black tracking-tight">Earn extra cash on your everyday ride</h1>
           <p className="text-purple-100 text-sm mt-1 max-w-xl">
-            Publish your daily travel corridor. Our PostGIS engine matches packages along your route within 3,000 meters and your chosen detour limit.
+            Going to work, heading home, or running errands? Drop off a package along your route with just a 2 to 5-minute detour and earn instant rewards.
           </p>
         </div>
 
@@ -152,7 +184,7 @@ export const CommuterDashboard: React.FC = () => {
           className="px-5 py-3 bg-purple-500 hover:bg-purple-600 active:bg-purple-700 text-white font-bold text-sm rounded-2xl shadow-lg shadow-purple-500/25 flex items-center gap-2 transition-all cursor-pointer"
         >
           <PlusCircle className="w-5 h-5" />
-          <span>{showTripForm ? 'Close Form' : 'Publish New Commute'}</span>
+          <span>{showTripForm ? 'Hide Route Form' : 'Publish My Commute'}</span>
         </button>
       </div>
 
@@ -162,9 +194,9 @@ export const CommuterDashboard: React.FC = () => {
           <div className="flex items-center gap-3">
             <ShieldAlert className="w-6 h-6 text-amber-600 shrink-0" />
             <div>
-              <div className="text-sm font-bold">KYC Verification Required to Accept Orders</div>
+              <div className="text-sm font-bold">Quick Identity Check Required to Accept Orders</div>
               <div className="text-xs text-amber-700">
-                You can publish routes, but order acceptance is restricted until your identity is verified. Use the KYC button in the top navbar for 1-click demo approval.
+                To keep neighborhood deliveries safe, commuters must verify their identity. Click "Verify ID" in the top navbar for instant 1-click demo approval!
               </div>
             </div>
           </div>
@@ -193,7 +225,32 @@ export const CommuterDashboard: React.FC = () => {
         <div className="bg-white rounded-3xl p-6 shadow-md border border-purple-200 animate-in fade-in duration-200">
           <div className="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
             <Bike className="w-5 h-5 text-purple-600" />
-            <h2 className="text-lg font-bold text-slate-900">Publish Route & Corridor</h2>
+            <h2 className="text-lg font-bold text-slate-900">Set Up Your Travel Route</h2>
+          </div>
+
+          {/* Quick Corridor Selection */}
+          <div className="mb-4">
+            <label className="block text-xs font-semibold text-slate-700 mb-2">
+              Popular City Commute Corridors (Click to Auto-fill)
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {popularCorridors.map((corridor) => (
+                <button
+                  key={corridor.name}
+                  type="button"
+                  onClick={() => {
+                    setOriginLat(corridor.originLat);
+                    setOriginLng(corridor.originLng);
+                    setDestLat(corridor.destLat);
+                    setDestLng(corridor.destLng);
+                  }}
+                  className="text-left p-3 bg-purple-50/60 hover:bg-purple-100/80 border border-purple-200 rounded-xl transition-all cursor-pointer"
+                >
+                  <div className="text-xs font-bold text-purple-950">{corridor.name}</div>
+                  <div className="text-[11px] text-purple-700">{corridor.desc}</div>
+                </button>
+              ))}
+            </div>
           </div>
 
           <form onSubmit={handlePublishTrip} className="space-y-4">
@@ -201,7 +258,7 @@ export const CommuterDashboard: React.FC = () => {
               {/* Origin Coordinates */}
               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
                 <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-purple-600" /> Origin (Start Point)
+                  <MapPin className="w-3.5 h-3.5 text-purple-600" /> Start Point (Origin)
                 </span>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
@@ -232,7 +289,7 @@ export const CommuterDashboard: React.FC = () => {
               {/* Destination Coordinates */}
               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
                 <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-emerald-600" /> Destination (End Point)
+                  <MapPin className="w-3.5 h-3.5 text-emerald-600" /> End Point (Destination)
                 </span>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
@@ -386,26 +443,26 @@ export const CommuterDashboard: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-amber-500" />
                 <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
-                  Corridor Matched Deliveries for Trip #{selectedTrip.id}
+                  Packages Waiting Along Your Route
                 </h2>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                Packages within 3,000m corridor with detours ≤ {selectedTrip.maxDetourMinutes} minutes.
+                Local shops within your corridor requiring a detour of ≤ {selectedTrip.maxDetourMinutes} minutes.
               </p>
             </div>
             <button
               onClick={() => loadMatches(selectedTrip.id)}
               className="text-xs text-slate-500 hover:text-purple-600 flex items-center gap-1 font-semibold cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" /> Re-scan
+              <RotateCcw className="w-3.5 h-3.5" /> Check for New Packages
             </button>
           </div>
 
           {loadingMatches ? (
-            <div className="text-center py-10 text-sm text-slate-400">Scanning corridor...</div>
+            <div className="text-center py-10 text-sm text-slate-400">Scanning route for available packages...</div>
           ) : matchedOrders.length === 0 ? (
             <div className="text-center py-10 bg-slate-50 rounded-2xl border border-slate-100 text-slate-400 text-sm">
-              No orders currently waiting along this corridor. Check back soon or widen your detour tolerance.
+              No packages waiting on this exact corridor right now. Try expanding your detour tolerance or check back in a few minutes!
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -418,7 +475,7 @@ export const CommuterDashboard: React.FC = () => {
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <span className="text-xs font-bold text-slate-900">{order.productTitle}</span>
                       <span className="text-sm font-black text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                        +₹{order.deliveryFee.toFixed(2)} Bounty
+                        +₹{order.deliveryFee.toFixed(2)} Cash Reward
                       </span>
                     </div>
 
@@ -426,15 +483,15 @@ export const CommuterDashboard: React.FC = () => {
                       <div className="flex items-start gap-1.5">
                         <MapPin className="w-3.5 h-3.5 text-blue-500 shrink-0 mt-0.5" />
                         <div>
-                          <span className="font-semibold text-slate-700">Pickup:</span> {order.pickupAddress}
-                          <span className="text-slate-400 ml-1">({Math.round(order.pickupDistanceMeters)}m from route)</span>
+                          <span className="font-semibold text-slate-700">Collect from:</span> {order.pickupAddress}
+                          <span className="text-slate-400 ml-1">({Math.round(order.pickupDistanceMeters)}m from your route)</span>
                         </div>
                       </div>
                       <div className="flex items-start gap-1.5">
                         <MapPin className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
                         <div>
-                          <span className="font-semibold text-slate-700">Drop:</span> {order.dropAddress}
-                          <span className="text-slate-400 ml-1">({Math.round(order.dropDistanceMeters)}m from route)</span>
+                          <span className="font-semibold text-slate-700">Deliver to:</span> {order.dropAddress}
+                          <span className="text-slate-400 ml-1">({Math.round(order.dropDistanceMeters)}m from your route)</span>
                         </div>
                       </div>
                     </div>
@@ -444,8 +501,8 @@ export const CommuterDashboard: React.FC = () => {
                         <Clock className="w-3.5 h-3.5" />
                         <span>Detour: ~{Math.round(order.estimatedDetourMinutes)} mins</span>
                       </div>
-                      <div>Tier: {order.packageTier}</div>
-                      <div>Item: ₹{order.itemAmount}</div>
+                      <div>Vehicle: {order.packageTier.toLowerCase().replace('_', ' ')}</div>
+                      <div>Order Value: ₹{order.itemAmount}</div>
                     </div>
                   </div>
 
@@ -455,10 +512,10 @@ export const CommuterDashboard: React.FC = () => {
                     className="w-full py-2.5 px-4 bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white font-bold text-xs rounded-xl shadow-md shadow-purple-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                   >
                     {acceptingOrderId === order.orderId
-                      ? 'Assigning to Route...'
+                      ? 'Confirming Delivery...'
                       : canAccept
                       ? `Accept Delivery (+₹${order.deliveryFee.toFixed(2)})`
-                      : 'KYC Required to Accept'}
+                      : 'Verify Identity to Accept'}
                   </button>
                 </div>
               ))}

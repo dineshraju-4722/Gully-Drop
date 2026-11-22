@@ -32,4 +32,5 @@
 | 4 | 4.10 | Final Integration | Completed | `3db1923` | Full backend test suite (`.\gradlew.bat test` 16/16 passed) & `npm run build` verified |
 | Design | 5.1 | Impeccable Context Init | Completed | `9e14a61` | `PRODUCT.md` & `.impeccable/config.json` initialized with code-first workflow |
 | Fix | 5.2 | GPS Telemetry Mapping Fix | Completed | `7f05ae0` | Aligned `/api/tracking/gps` endpoint, resolved payload `orderId`/`commuterId` mapping, and added `NoResourceFoundException` handling |
-| Fix | 5.3 | WebSocket & Telemetry Null Safety | Completed | `f2b9e0b` | Queue-based STOMP lifecycle, safe unwrap for null ApiResponse data, and guarded toFixed coordinate rendering |
+| Fix | 5.3 | WebSocket & Telemetry Null Safety | Completed | `59ab019` | Queue-based STOMP lifecycle, safe unwrap for null ApiResponse data, and guarded toFixed coordinate rendering |
+| Design | 5.4 | Humanize Experience & UX Copy | Completed | `ffb8b2f` | Grounded neighborhood voice, city commute presets, quick address pickers, and escrow explainers |

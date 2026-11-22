@@ -41,6 +41,19 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenWallet, onOpenKyc }) => {
     }
   };
 
+  const getRoleLabel = (role: Role) => {
+    switch (role) {
+      case 'BUYER':
+        return 'Buy Local';
+      case 'COMMUTER':
+        return 'Deliver & Earn';
+      case 'SELLER':
+        return 'My Shop';
+      default:
+        return role;
+    }
+  };
+
   const getRoleIcon = (role: Role) => {
     switch (role) {
       case 'BUYER':
@@ -55,26 +68,26 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenWallet, onOpenKyc }) => {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-xs">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand */}
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white font-black text-lg flex items-center justify-center shadow-md shadow-emerald-600/20">
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white font-black text-lg flex items-center justify-center shadow-md shadow-emerald-600/20">
             GD
           </div>
           <div>
             <div className="text-base font-extrabold text-slate-900 tracking-tight leading-none">
               GullyDrop
             </div>
-            <div className="text-[10px] font-semibold text-emerald-700 tracking-wider uppercase mt-0.5">
-              Hyperlocal Network
+            <div className="text-[11px] font-medium text-emerald-700 mt-0.5">
+              Neighborhood deliveries on daily routes
             </div>
           </div>
         </div>
 
         {/* Center: Role Switcher */}
         {user && (
-          <div className="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200">
+          <div className="flex items-center bg-slate-100/90 p-1 rounded-2xl border border-slate-200">
             {availableRoles.map((role) => {
               const hasRole = user.roles.includes(role);
               const isActive = activeRole === role;
@@ -91,7 +104,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenWallet, onOpenKyc }) => {
                     }`}
                   >
                     {getRoleIcon(role)}
-                    <span>{role}</span>
+                    <span>{getRoleLabel(role)}</span>
                   </button>
                 );
               } else {
@@ -104,7 +117,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenWallet, onOpenKyc }) => {
                     title={`Add ${role} persona to account`}
                   >
                     <Plus className="w-3 h-3" />
-                    <span>+{role}</span>
+                    <span>+{getRoleLabel(role)}</span>
                   </button>
                 );
               }
@@ -119,7 +132,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenWallet, onOpenKyc }) => {
               {/* KYC status pill */}
               <button
                 onClick={onOpenKyc}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                   user.kycStatus === 'VERIFIED'
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
                     : user.kycStatus === 'PENDING'
@@ -129,11 +142,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenWallet, onOpenKyc }) => {
                 title="Click to view KYC / Verify"
               >
                 {user.kycStatus === 'VERIFIED' ? (
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                  <>
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Verified Neighbor</span>
+                  </>
                 ) : (
-                  <ShieldAlert className="w-3.5 h-3.5 text-amber-600" />
+                  <>
+                    <ShieldAlert className="w-3.5 h-3.5 text-amber-600" />
+                    <span>Verify ID</span>
+                  </>
                 )}
-                <span>KYC: {user.kycStatus}</span>
               </button>
 
               {/* Wallet pill */}

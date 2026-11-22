@@ -37,11 +37,11 @@ export const RegisterPage: React.FC = () => {
       <div className="w-full max-w-md">
         {/* Brand header */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-500 text-white font-black text-xl shadow-lg shadow-emerald-500/30 mb-2">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white font-black text-xl shadow-lg shadow-emerald-500/30 mb-2">
             GD
           </div>
           <h1 className="text-2xl font-extrabold text-white tracking-tight">Join GullyDrop</h1>
-          <p className="text-slate-400 text-xs">Create your hyperlocal delivery account</p>
+          <p className="text-slate-300 text-xs">Shop local, support neighbors, and earn on your commute</p>
         </div>
 
         {/* Card */}
