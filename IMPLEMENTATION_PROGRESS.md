@@ -11,9 +11,9 @@
 | 2 | 2.3 | Wallet and Ledger | Completed | `e483597` | `WalletServiceTest` passed (top-up, escrow lock/release/refund, ledger audit trail) |
 | 2 | 2.4 | Atomic Escrow | Completed | `4f2dea8` | `EscrowServiceTest` passed (atomic lock, delivery payout, idempotency, refund) |
 | 2 | 2.5 | Order Lifecycle | Completed | `b3c30ad` | `OrderServiceTest` passed (order creation, escrow lock, state machine, cancel refund) |
-| 2 | 2.6 | Dual OTP Handoff | Completed | `Pending` | `DeliveryHandoffTest` passed (dual OTPs, BCrypt verification, photos, auto-settlement) |
-| 2 | 2.7 | Trust System | In Progress | - | Trust score calculation tests |
-| 3 | 3.1 | OSRM Integration | Pending | - | Routing client tests |
+| 2 | 2.6 | Dual OTP Handoff | Completed | `15905b4` | `DeliveryHandoffTest` passed (dual OTPs, BCrypt verification, photos, auto-settlement) |
+| 2 | 2.7 | Trust System | Completed | `Pending` | `TrustServiceTest` passed (trust score, badge tiers, order limits) |
+| 3 | 3.1 | OSRM Integration | In Progress | - | Routing client tests |
 | 3 | 3.2 | Spatial Corridor Matching | Pending | - | PostGIS ST_DWithin tests |
 | 3 | 3.3 | Detour and Assignment | Pending | - | Detour validation tests |
 | 3 | 3.4 | Redis GPS Tracking | Pending | - | Redis cache & TTL tests |

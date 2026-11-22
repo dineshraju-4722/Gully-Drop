@@ -3,8 +3,10 @@ package com.gullydrop.controller;
 import com.gullydrop.dto.common.ApiResponse;
 import com.gullydrop.dto.user.AddRoleRequest;
 import com.gullydrop.dto.user.KycSubmitRequest;
+import com.gullydrop.dto.user.TrustStatusDto;
 import com.gullydrop.dto.user.UserDto;
 import com.gullydrop.security.UserPrincipal;
+import com.gullydrop.service.TrustService;
 import com.gullydrop.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -16,9 +18,11 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
 
     private final UserService userService;
+    private final TrustService trustService;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, TrustService trustService) {
         this.userService = userService;
+        this.trustService = trustService;
     }
 
     @PostMapping("/kyc/submit")
@@ -42,6 +46,19 @@ public class UserController {
             @Valid @RequestBody AddRoleRequest request) {
         UserDto updated = userService.addRole(principal.getId(), request.getRole());
         return ResponseEntity.ok(ApiResponse.success(updated, "Role " + request.getRole() + " added successfully"));
+    }
+
+    @GetMapping("/trust")
+    public ResponseEntity<ApiResponse<TrustStatusDto>> getMyTrustStatus(
+            @AuthenticationPrincipal UserPrincipal principal) {
+        TrustStatusDto trust = trustService.getTrustStatus(principal.getId());
+        return ResponseEntity.ok(ApiResponse.success(trust, "Trust status retrieved"));
+    }
+
+    @GetMapping("/{id}/trust")
+    public ResponseEntity<ApiResponse<TrustStatusDto>> getUserTrustStatus(@PathVariable Long id) {
+        TrustStatusDto trust = trustService.getTrustStatus(id);
+        return ResponseEntity.ok(ApiResponse.success(trust, "User trust status retrieved"));
     }
 
     @GetMapping("/{id}")
