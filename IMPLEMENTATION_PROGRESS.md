@@ -13,9 +13,9 @@
 | 2 | 2.5 | Order Lifecycle | Completed | `b3c30ad` | `OrderServiceTest` passed (order creation, escrow lock, state machine, cancel refund) |
 | 2 | 2.6 | Dual OTP Handoff | Completed | `15905b4` | `DeliveryHandoffTest` passed (dual OTPs, BCrypt verification, photos, auto-settlement) |
 | 2 | 2.7 | Trust System | Completed | `f178bf6` | `TrustServiceTest` passed (trust score, badge tiers, order limits) |
-| 3 | 3.1 | OSRM Integration | Completed | `Pending` | `OsrmRoutingServiceTest` passed (driving routes, detour calculation, Haversine fallback) |
-| 3 | 3.2 | Spatial Corridor Matching | In Progress | - | PostGIS ST_DWithin tests |
-| 3 | 3.3 | Detour and Assignment | Pending | - | Detour validation tests |
+| 3 | 3.1 | OSRM Integration | Completed | `45678dd` | `OsrmRoutingServiceTest` passed (driving routes, detour calculation, Haversine fallback) |
+| 3 | 3.2 | Spatial Corridor Matching | Completed | `Pending` | `SpatialCorridorMatchingTest` passed (PostGIS ST_DWithin 3,000m corridor, capacity checks) |
+| 3 | 3.3 | Detour and Assignment | In Progress | - | Detour validation tests |
 | 3 | 3.4 | Redis GPS Tracking | Pending | - | Redis cache & TTL tests |
 | 3 | 3.5 | WebSocket Tracking | Pending | - | STOMP broadcast tests |
 | 3 | 3.6 | Order Chat | Pending | - | STOMP chat security tests |
