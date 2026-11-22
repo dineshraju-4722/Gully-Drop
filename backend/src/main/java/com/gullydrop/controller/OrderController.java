@@ -11,7 +11,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -73,5 +76,18 @@ public class OrderController {
     public ResponseEntity<ApiResponse<List<OrderDto>>> getCommuterOrders(@AuthenticationPrincipal UserPrincipal principal) {
         List<OrderDto> orders = orderService.getCommuterOrders(principal.getId());
         return ResponseEntity.ok(ApiResponse.success(orders, "Commuter deliveries retrieved"));
+    }
+
+    @GetMapping({"/my-orders", "/my"})
+    public ResponseEntity<ApiResponse<List<OrderDto>>> getMyOrders(@AuthenticationPrincipal UserPrincipal principal) {
+        List<OrderDto> buyerOrders = orderService.getBuyerOrders(principal.getId());
+        List<OrderDto> sellerOrders = orderService.getSellerOrders(principal.getId());
+        List<OrderDto> commuterOrders = orderService.getCommuterOrders(principal.getId());
+        Set<Long> seen = new HashSet<>();
+        List<OrderDto> all = new ArrayList<>();
+        for (OrderDto o : buyerOrders) { if (seen.add(o.getId())) all.add(o); }
+        for (OrderDto o : sellerOrders) { if (seen.add(o.getId())) all.add(o); }
+        for (OrderDto o : commuterOrders) { if (seen.add(o.getId())) all.add(o); }
+        return ResponseEntity.ok(ApiResponse.success(all, "All personal orders retrieved"));
     }
 }

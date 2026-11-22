@@ -25,7 +25,7 @@ public class UserController {
         this.trustService = trustService;
     }
 
-    @PostMapping("/kyc/submit")
+    @PostMapping({"/kyc/submit", "/kyc"})
     public ResponseEntity<ApiResponse<UserDto>> submitKyc(
             @AuthenticationPrincipal UserPrincipal principal,
             @Valid @RequestBody KycSubmitRequest request) {
@@ -33,14 +33,16 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success(updated, "KYC documents submitted successfully"));
     }
 
-    @PostMapping("/kyc/verify-demo")
+    @PostMapping({"/kyc/verify-demo", "/demo/verify-kyc/{userId}"})
     public ResponseEntity<ApiResponse<UserDto>> verifyKycDemo(
-            @AuthenticationPrincipal UserPrincipal principal) {
-        UserDto updated = userService.verifyKycDemo(principal.getId());
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable(required = false) Long userId) {
+        Long targetId = (userId != null) ? userId : principal.getId();
+        UserDto updated = userService.verifyKycDemo(targetId);
         return ResponseEntity.ok(ApiResponse.success(updated, "KYC verified in demo mode"));
     }
 
-    @PostMapping("/roles/add")
+    @PostMapping({"/roles/add", "/roles"})
     public ResponseEntity<ApiResponse<UserDto>> addRole(
             @AuthenticationPrincipal UserPrincipal principal,
             @Valid @RequestBody AddRoleRequest request) {
@@ -59,6 +61,12 @@ public class UserController {
     public ResponseEntity<ApiResponse<TrustStatusDto>> getUserTrustStatus(@PathVariable Long id) {
         TrustStatusDto trust = trustService.getTrustStatus(id);
         return ResponseEntity.ok(ApiResponse.success(trust, "User trust status retrieved"));
+    }
+
+    @GetMapping({"/me", "/profile"})
+    public ResponseEntity<ApiResponse<UserDto>> getMyProfile(@AuthenticationPrincipal UserPrincipal principal) {
+        UserDto user = userService.getUserProfile(principal.getId());
+        return ResponseEntity.ok(ApiResponse.success(user, "User profile retrieved"));
     }
 
     @GetMapping("/{id}")

@@ -21,9 +21,22 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor to handle auth failures
+// Response interceptor to unwrap ApiResponse<T> and handle auth failures
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // Automatically unwrap standard Spring Boot ApiResponse wrapper
+    if (
+      response.data &&
+      typeof response.data === 'object' &&
+      'success' in response.data &&
+      'data' in response.data &&
+      response.data.data !== null &&
+      response.data.data !== undefined
+    ) {
+      response.data = response.data.data;
+    }
+    return response;
+  },
   (error) => {
     if (error.response && error.response.status === 401) {
       localStorage.removeItem('gullydrop_token');

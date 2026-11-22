@@ -34,13 +34,13 @@ public class TripController {
                 .body(ApiResponse.success(trip, "Commuter trip published successfully with OSRM route"));
     }
 
-    @GetMapping("/my")
+    @GetMapping({"/my", "/active"})
     public ResponseEntity<ApiResponse<List<TripDto>>> getMyTrips(@AuthenticationPrincipal UserPrincipal principal) {
         List<TripDto> trips = spatialMatchingService.getCommuterTrips(principal.getId());
         return ResponseEntity.ok(ApiResponse.success(trips, "Commuter trips retrieved"));
     }
 
-    @GetMapping("/{id}/matched-orders")
+    @GetMapping({"/{id}/matched-orders", "/{id}/matches"})
     public ResponseEntity<ApiResponse<List<MatchedOrderDto>>> getMatchedOrders(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable Long id) {

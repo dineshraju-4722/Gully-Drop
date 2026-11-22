@@ -12,7 +12,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/delivery")
+@RequestMapping({"/api/delivery", "/api/deliveries"})
 public class DeliveryController {
 
     private final DeliveryService deliveryService;
@@ -21,7 +21,7 @@ public class DeliveryController {
         this.deliveryService = deliveryService;
     }
 
-    @GetMapping("/orders/{id}/pickup-otp")
+    @GetMapping({"/orders/{id}/pickup-otp", "/{id}/pickup-otp"})
     public ResponseEntity<ApiResponse<OtpDisplayResponse>> getPickupOtp(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable Long id) {
@@ -29,7 +29,7 @@ public class DeliveryController {
         return ResponseEntity.ok(ApiResponse.success(response, "Pickup OTP retrieved"));
     }
 
-    @GetMapping("/orders/{id}/delivery-otp")
+    @GetMapping({"/orders/{id}/delivery-otp", "/{id}/delivery-otp"})
     public ResponseEntity<ApiResponse<OtpDisplayResponse>> getDeliveryOtp(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable Long id) {
@@ -37,7 +37,7 @@ public class DeliveryController {
         return ResponseEntity.ok(ApiResponse.success(response, "Delivery OTP retrieved"));
     }
 
-    @PostMapping("/orders/{id}/verify-pickup")
+    @PostMapping({"/orders/{id}/verify-pickup", "/{id}/verify-pickup"})
     public ResponseEntity<ApiResponse<OrderDto>> verifyPickup(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable Long id,
@@ -46,7 +46,7 @@ public class DeliveryController {
         return ResponseEntity.ok(ApiResponse.success(order, "Pickup verified successfully! Order is now IN_TRANSIT"));
     }
 
-    @PostMapping("/orders/{id}/verify-delivery")
+    @PostMapping({"/orders/{id}/verify-delivery", "/{id}/verify-delivery"})
     public ResponseEntity<ApiResponse<OrderDto>> verifyDelivery(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable Long id,

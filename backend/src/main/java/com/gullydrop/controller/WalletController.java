@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/wallet")
+@RequestMapping({"/api/wallet", "/api/wallets"})
 public class WalletController {
 
     private final WalletService walletService;
@@ -23,13 +23,13 @@ public class WalletController {
         this.walletService = walletService;
     }
 
-    @GetMapping
+    @GetMapping({"", "/me"})
     public ResponseEntity<ApiResponse<WalletDto>> getWallet(@AuthenticationPrincipal UserPrincipal principal) {
         WalletDto wallet = walletService.getWallet(principal.getId());
         return ResponseEntity.ok(ApiResponse.success(wallet, "Wallet retrieved successfully"));
     }
 
-    @PostMapping("/topup")
+    @PostMapping({"/topup", "/top-up"})
     public ResponseEntity<ApiResponse<WalletDto>> topUp(
             @AuthenticationPrincipal UserPrincipal principal,
             @Valid @RequestBody TopUpRequest request) {
@@ -37,7 +37,7 @@ public class WalletController {
         return ResponseEntity.ok(ApiResponse.success(updatedWallet, "Wallet topped up successfully"));
     }
 
-    @GetMapping("/ledger")
+    @GetMapping({"/ledger", "/history"})
     public ResponseEntity<ApiResponse<List<WalletLedgerDto>>> getLedger(
             @AuthenticationPrincipal UserPrincipal principal) {
         List<WalletLedgerDto> history = walletService.getLedgerHistory(principal.getId());
