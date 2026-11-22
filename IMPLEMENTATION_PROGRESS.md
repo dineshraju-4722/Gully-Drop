@@ -2,9 +2,9 @@
 
 | Phase | Topic | Description | Status | Commit | Verification |
 |-------|-------|-------------|--------|--------|--------------|
-| 1 | 1.1 | Gradle Backend Setup | Pending | - | `.\gradlew.bat test` |
-| 1 | 1.2 | Docker Infrastructure | Pending | - | `docker compose ps` |
-| 1 | 1.3 | Database Migrations | Pending | - | Flyway migrate / Postgres inspection |
+| 1 | 1.1 | Gradle Backend Setup | Completed | `7922bf2` | `.\gradlew.bat test` (Passed) |
+| 1 | 1.2 | Docker Infrastructure | Completed | `Pending` | `docker compose ps`, `SELECT PostGIS_Version();` (3.4), `redis-cli ping` (PONG) |
+| 1 | 1.3 | Database Migrations | In Progress | - | Flyway migrate / Postgres schema validation |
 | 1 | 1.4 | JPA Domain Model | Pending | - | Entity persistence tests |
 | 2 | 2.1 | JWT Authentication | Pending | - | Auth unit & slice tests |
 | 2 | 2.2 | Role Authorization and KYC | Pending | - | RBAC & KYC security tests |

@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: gullydrop_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-gullydrop}
+      POSTGRES_USER: ${DB_USER:-gullydrop}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-gullydrop_secret}
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - gullydrop_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-gullydrop} -d ${DB_NAME:-gullydrop}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: gullydrop_redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - gullydrop_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  gullydrop_pgdata:
+    driver: local
+  gullydrop_redisdata:
+    driver: local
