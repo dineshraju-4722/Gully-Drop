@@ -22,8 +22,8 @@
 | 3 | 3.7 | Media Upload | Completed | `03694fc` | `FileSystemStorageServiceTest` passed (path traversal defense, extension whitelist, secure storage) |
 | 4 | 4.1 | React Foundation | Completed | `597f101` | `npm run build` passed (React 19 + TypeScript + Vite + Tailwind CSS) |
 | 4 | 4.2 | Authentication UI | Completed | `ad8343d` | `npm run build` passed (AuthContext, Login/Register forms, ProtectedRoute) |
-| 4 | 4.3 | Navbar, Role Switcher, and Wallet | Completed | `Pending` | `npm run build` passed (Navbar, Role Switcher, WalletModal, KycModal, MainLayout) |
-| 4 | 4.4 | Buyer Dashboard | Pending | - | Buyer workflow tests |
+| 4 | 4.3 | Navbar, Role Switcher, and Wallet | Completed | `8e453b1` | `npm run build` passed (Navbar, Role Switcher, WalletModal, KycModal, MainLayout) |
+| 4 | 4.4 | Buyer Dashboard | Completed | `Pending` | `npm run build` passed (Product catalog browsing, Escrow order placement, Delivery OTP reveal) |
 | 4 | 4.5 | Seller Dashboard | Pending | - | Seller workflow tests |
 | 4 | 4.6 | Commuter Dashboard | Pending | - | Commuter workflow tests |
 | 4 | 4.7 | Leaflet Maps | Pending | - | Map rendering tests |
