@@ -17,6 +17,7 @@ import com.gullydrop.repository.ProductRepository;
 import com.gullydrop.repository.UserRepository;
 import com.gullydrop.spatial.GeometryUtils;
 import org.locationtech.jts.geom.Point;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +35,7 @@ public class OrderService {
     private final CommuterTripRepository commuterTripRepository;
     private final EscrowService escrowService;
     private final UserService userService;
+    private final DeliveryService deliveryService;
     private final PasswordEncoder passwordEncoder;
     private final SecureRandom secureRandom = new SecureRandom();
 
@@ -43,6 +45,7 @@ public class OrderService {
                         CommuterTripRepository commuterTripRepository,
                         EscrowService escrowService,
                         UserService userService,
+                        @Lazy DeliveryService deliveryService,
                         PasswordEncoder passwordEncoder) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
@@ -50,6 +53,7 @@ public class OrderService {
         this.commuterTripRepository = commuterTripRepository;
         this.escrowService = escrowService;
         this.userService = userService;
+        this.deliveryService = deliveryService;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -89,6 +93,9 @@ public class OrderService {
                 .build();
 
         order = orderRepository.save(order);
+
+        // Store plaintext OTPs for secure authorized short-lived retrieval
+        deliveryService.storeOtps(order.getId(), rawPickupOtp, rawDeliveryOtp);
 
         // Lock payment atomically in escrow
         escrowService.lockOrderPayment(order);
