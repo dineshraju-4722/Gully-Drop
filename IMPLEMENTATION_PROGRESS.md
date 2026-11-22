@@ -8,9 +8,9 @@
 | 1 | 1.4 | JPA Domain Model | Completed | `21654d5` | `EntityPersistenceTest` passed (JTS Point, LineString, SRID 4326 verified) |
 | 2 | 2.1 | JWT Authentication | Completed | `4146923` | `AuthServiceTest` passed (register, login, JWT token, BCrypt, wallet init) |
 | 2 | 2.2 | Role Authorization and KYC | Completed | `1cb64d0` | `UserServiceTest` passed (KYC submit, demo verify, multi-role, commuter trust limits) |
-| 2 | 2.3 | Wallet and Ledger | Completed | `Pending` | `WalletServiceTest` passed (top-up, escrow lock/release/refund, ledger audit trail) |
-| 2 | 2.4 | Atomic Escrow | In Progress | - | Escrow locking & settlement tests |
-| 2 | 2.5 | Order Lifecycle | Pending | - | Order state machine tests |
+| 2 | 2.3 | Wallet and Ledger | Completed | `e483597` | `WalletServiceTest` passed (top-up, escrow lock/release/refund, ledger audit trail) |
+| 2 | 2.4 | Atomic Escrow | Completed | `Pending` | `EscrowServiceTest` passed (atomic lock, delivery payout, idempotency, refund) |
+| 2 | 2.5 | Order Lifecycle | In Progress | - | Order state machine tests |
 | 2 | 2.6 | Dual OTP Handoff | Pending | - | OTP hash verification tests |
 | 2 | 2.7 | Trust System | Pending | - | Trust score calculation tests |
 | 3 | 3.1 | OSRM Integration | Pending | - | Routing client tests |
