@@ -8,6 +8,7 @@ import com.gullydrop.dto.trip.TripDto;
 import com.gullydrop.entity.CommuterTrip;
 import com.gullydrop.entity.Order;
 import com.gullydrop.entity.User;
+import com.gullydrop.enums.OrderStatus;
 import com.gullydrop.enums.Role;
 import com.gullydrop.enums.TripStatus;
 import com.gullydrop.exception.BadRequestException;
@@ -19,6 +20,7 @@ import com.gullydrop.spatial.GeometryUtils;
 import org.locationtech.jts.geom.Point;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
@@ -124,5 +126,63 @@ public class SpatialMatchingService {
                 })
                 .sorted(Comparator.comparingDouble(MatchedOrderDto::getEstimatedDetourMinutes))
                 .collect(Collectors.toList());
+    }
+
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
+    public OrderDto assignOrderToTrip(Long commuterId, Long tripId, Long orderId) {
+        CommuterTrip trip = commuterTripRepository.findById(tripId)
+                .orElseThrow(() -> new ResourceNotFoundException("Trip not found: " + tripId));
+
+        if (!trip.getCommuter().getId().equals(commuterId)) {
+            throw new BadRequestException("Trip #" + tripId + " does not belong to commuter #" + commuterId);
+        }
+
+        User commuter = trip.getCommuter();
+
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + orderId));
+
+        if (order.getStatus() != OrderStatus.CREATED) {
+            throw new BadRequestException("Order #" + orderId + " cannot be accepted. Current status: " + order.getStatus());
+        }
+
+        if (order.getBuyer().getId().equals(commuterId) || order.getSeller().getId().equals(commuterId)) {
+            throw new BadRequestException("Commuter cannot deliver their own order");
+        }
+
+        // Validate KYC and trust constraints
+        userService.validateCommuterEligibility(commuter, order.getItemAmount());
+
+        // Validate package capacity
+        if (!trip.getAvailableCapacityTier().canFit(order.getProduct().getPackageTier())) {
+            throw new BadRequestException(String.format(
+                    "Package tier %s exceeds commuter trip vehicle capacity %s",
+                    order.getProduct().getPackageTier(), trip.getAvailableCapacityTier()
+            ));
+        }
+
+        // Validate detour duration tolerance using actual OSRM routing
+        double actualDetourMinutes = osrmRoutingService.calculateDetourMinutes(
+                trip.getOriginPoint(),
+                trip.getDestinationPoint(),
+                order.getProduct().getPickupLocation(),
+                order.getDropLocation()
+        );
+
+        if (actualDetourMinutes > trip.getMaxDetourMinutes()) {
+            throw new BadRequestException(String.format(
+                    "Calculated detour of %.1f minutes exceeds commuter configured tolerance of %d minutes",
+                    actualDetourMinutes, trip.getMaxDetourMinutes()
+            ));
+        }
+
+        // Concurrency-safe atomic database update
+        int updatedRows = orderRepository.atomicAcceptOrder(orderId, commuter, trip);
+        if (updatedRows == 0) {
+            throw new BadRequestException("Order #" + orderId + " has already been accepted by another commuter");
+        }
+
+        Order updatedOrder = orderRepository.findById(orderId).orElseThrow();
+        return OrderDto.fromEntity(updatedOrder);
     }
 }

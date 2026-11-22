@@ -2,6 +2,7 @@ package com.gullydrop.controller;
 
 import com.gullydrop.dto.common.ApiResponse;
 import com.gullydrop.dto.matching.MatchedOrderDto;
+import com.gullydrop.dto.order.OrderDto;
 import com.gullydrop.dto.trip.PublishTripRequest;
 import com.gullydrop.dto.trip.TripDto;
 import com.gullydrop.security.UserPrincipal;
@@ -45,5 +46,14 @@ public class TripController {
             @PathVariable Long id) {
         List<MatchedOrderDto> matched = spatialMatchingService.findMatchedOrdersForTrip(principal.getId(), id);
         return ResponseEntity.ok(ApiResponse.success(matched, "Corridor matched orders retrieved"));
+    }
+
+    @PostMapping("/{tripId}/accept-order/{orderId}")
+    public ResponseEntity<ApiResponse<OrderDto>> acceptOrder(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long tripId,
+            @PathVariable Long orderId) {
+        OrderDto accepted = spatialMatchingService.assignOrderToTrip(principal.getId(), tripId, orderId);
+        return ResponseEntity.ok(ApiResponse.success(accepted, "Order accepted and matched to commuter trip successfully"));
     }
 }

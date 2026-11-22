@@ -1,8 +1,11 @@
 package com.gullydrop.repository;
 
+import com.gullydrop.entity.CommuterTrip;
 import com.gullydrop.entity.Order;
+import com.gullydrop.entity.User;
 import com.gullydrop.enums.OrderStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -24,4 +27,15 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
         AND ST_DWithin(o.drop_location::geography, ST_GeomFromText(:routeWkt, 4326)::geography, :corridorMeters)
         """, nativeQuery = true)
     List<Order> findOrdersInCorridor(@Param("routeWkt") String routeWkt, @Param("corridorMeters") double corridorMeters);
+
+    @Modifying(clearAutomatically = true)
+    @Query("""
+        UPDATE Order o 
+        SET o.commuter = :commuter, 
+            o.trip = :trip, 
+            o.status = com.gullydrop.enums.OrderStatus.MATCHED, 
+            o.updatedAt = CURRENT_TIMESTAMP 
+        WHERE o.id = :orderId AND o.status = com.gullydrop.enums.OrderStatus.CREATED
+        """)
+    int atomicAcceptOrder(@Param("orderId") Long orderId, @Param("commuter") User commuter, @Param("trip") CommuterTrip trip);
 }
