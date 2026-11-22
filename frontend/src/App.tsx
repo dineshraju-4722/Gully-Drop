@@ -11,6 +11,7 @@ import { CommuterDashboard } from './pages/CommuterDashboard';
 import { OrderTrackingPage } from './pages/OrderTrackingPage';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { MainLayout } from './layouts/MainLayout';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 const RoleBasedHome: React.FC = () => {
   const { activeRole } = useAuth();
@@ -26,35 +27,37 @@ const RoleBasedHome: React.FC = () => {
 
 export const App: React.FC = () => {
   return (
-    <AuthProvider>
-      <WalletProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route
-              path="/"
-              element={
-                <ProtectedRoute>
-                  <RoleBasedHome />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/tracking/:orderId"
-              element={
-                <ProtectedRoute>
-                  <MainLayout>
-                    <OrderTrackingPage />
-                  </MainLayout>
-                </ProtectedRoute>
-              }
-            />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </BrowserRouter>
-      </WalletProvider>
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <WalletProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route
+                path="/"
+                element={
+                  <ProtectedRoute>
+                    <RoleBasedHome />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/tracking/:orderId"
+                element={
+                  <ProtectedRoute>
+                    <MainLayout>
+                      <OrderTrackingPage />
+                    </MainLayout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </BrowserRouter>
+        </WalletProvider>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 };
 

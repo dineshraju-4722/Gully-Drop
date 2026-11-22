@@ -18,18 +18,33 @@ export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserDto | null>(() => {
-    const savedUser = localStorage.getItem('gullydrop_user');
-    return savedUser ? JSON.parse(savedUser) : null;
+    try {
+      const savedUser = localStorage.getItem('gullydrop_user');
+      if (!savedUser || savedUser === 'undefined' || savedUser === 'null') {
+        localStorage.removeItem('gullydrop_user');
+        return null;
+      }
+      return JSON.parse(savedUser);
+    } catch {
+      localStorage.removeItem('gullydrop_user');
+      return null;
+    }
   });
 
   const [token, setToken] = useState<string | null>(() => {
-    return localStorage.getItem('gullydrop_token');
+    const savedToken = localStorage.getItem('gullydrop_token');
+    if (!savedToken || savedToken === 'undefined' || savedToken === 'null') {
+      localStorage.removeItem('gullydrop_token');
+      return null;
+    }
+    return savedToken;
   });
 
   const [activeRole, setActiveRole] = useState<Role>(() => {
     const savedRole = localStorage.getItem('gullydrop_active_role') as Role;
-    if (savedRole) return savedRole;
-    if (user && user.roles && user.roles.length > 0) return user.roles[0];
+    if (savedRole && (savedRole === 'BUYER' || savedRole === 'SELLER' || savedRole === 'COMMUTER')) {
+      return savedRole;
+    }
     return 'BUYER';
   });
 
@@ -47,13 +62,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (!token) return;
     try {
       const response = await apiClient.get<UserDto>('/api/users/me');
-      setUser(response.data);
-      localStorage.setItem('gullydrop_user', JSON.stringify(response.data));
-      // Ensure activeRole is valid
-      if (!response.data.roles.includes(activeRole)) {
-        const fallbackRole = response.data.roles[0] || 'BUYER';
-        setActiveRole(fallbackRole);
-        localStorage.setItem('gullydrop_active_role', fallbackRole);
+      const userData = (response.data as any)?.email ? response.data : (response.data as any)?.data;
+      if (userData && userData.email) {
+        setUser(userData);
+        localStorage.setItem('gullydrop_user', JSON.stringify(userData));
+        if (userData.roles && !userData.roles.includes(activeRole)) {
+          const fallbackRole = userData.roles[0] || 'BUYER';
+          setActiveRole(fallbackRole);
+          localStorage.setItem('gullydrop_active_role', fallbackRole);
+        }
       }
     } catch (err) {
       console.warn('Failed to refresh user profile:', err);
@@ -64,13 +81,17 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setIsLoading(true);
     try {
       const response = await apiClient.post<AuthResponse>('/api/auth/login', { email, password });
-      const authData = response.data;
+      const authData = (response.data as any)?.token ? response.data : (response.data as any)?.data;
+      if (!authData || !authData.token) {
+        throw new Error('Authentication response did not contain a valid token');
+      }
+
       setToken(authData.token);
       setUser(authData.user);
       localStorage.setItem('gullydrop_token', authData.token);
       localStorage.setItem('gullydrop_user', JSON.stringify(authData.user));
 
-      const initialRole = authData.user.roles[0] || 'BUYER';
+      const initialRole = authData.user?.roles?.[0] || 'BUYER';
       setActiveRole(initialRole);
       localStorage.setItem('gullydrop_active_role', initialRole);
     } finally {
@@ -88,7 +109,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         password,
         role,
       });
-      const authData = response.data;
+      const authData = (response.data as any)?.token ? response.data : (response.data as any)?.data;
+      if (!authData || !authData.token) {
+        throw new Error('Registration response did not contain a valid token');
+      }
+
       setToken(authData.token);
       setUser(authData.user);
       localStorage.setItem('gullydrop_token', authData.token);
@@ -110,7 +135,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const switchRole = (role: Role) => {
-    if (user && user.roles.includes(role)) {
+    if (user && user.roles && user.roles.includes(role)) {
       setActiveRole(role);
       localStorage.setItem('gullydrop_active_role', role);
     }

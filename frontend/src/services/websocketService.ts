@@ -1,7 +1,6 @@
 import { Client, IMessage } from '@stomp/stompjs';
-import SockJS from 'sockjs-client';
 
-const WS_URL = import.meta.env.VITE_WS_URL || 'http://localhost:8082/ws';
+const WS_URL = import.meta.env.VITE_WS_URL || 'ws://localhost:8082/ws';
 
 export class WebSocketService {
   private client: Client | null = null;
@@ -14,10 +13,7 @@ export class WebSocketService {
     }
 
     this.client = new Client({
-      webSocketFactory: () => new SockJS(WS_URL),
-      debug: (msg) => {
-        // quiet in production
-      },
+      brokerURL: WS_URL,
       reconnectDelay: 5000,
       heartbeatIncoming: 4000,
       heartbeatOutgoing: 4000,
