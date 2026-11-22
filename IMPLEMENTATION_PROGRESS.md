@@ -27,6 +27,6 @@
 | 4 | 4.5 | Seller Dashboard | Completed | `51e36a1` | `npm run build` passed (Inventory publishing, Incoming orders, Pickup OTP reveal) |
 | 4 | 4.6 | Commuter Dashboard | Completed | `423957f` | `npm run build` passed (Commute path publishing, Corridor matches, Order acceptance) |
 | 4 | 4.7 | Leaflet Maps | Completed | `a28e5eb` | `npm run build` passed (Interactive Leaflet map, corridor buffer, custom marker pins) |
-| 4 | 4.8 | Tracking and Chat UI | Completed | `Pending` | `npm run build` passed (STOMP WebSocket telemetry, live chat, GPS simulation) |
-| 4 | 4.9 | OTP and Photo UI | Pending | - | Modal workflow tests |
+| 4 | 4.8 | Tracking and Chat UI | Completed | `5312e0d` | `npm run build` passed (STOMP WebSocket telemetry, live chat, GPS simulation) |
+| 4 | 4.9 | OTP and Photo UI | Completed | `Pending` | `npm run build` passed (Dual OTP modal, photo proof upload, escrow settlement) |
 | 4 | 4.10 | Final Integration | Pending | - | Full E2E verification |
