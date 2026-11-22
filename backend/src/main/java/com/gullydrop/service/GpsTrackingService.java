@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -22,15 +23,18 @@ public class GpsTrackingService {
 
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
+    private final SimpMessagingTemplate messagingTemplate;
 
     // Resilient local fallback cache
     private final Map<String, String> localCache = new ConcurrentHashMap<>();
 
     public GpsTrackingService(
             @Autowired(required = false) StringRedisTemplate redisTemplate,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            @Autowired(required = false) SimpMessagingTemplate messagingTemplate) {
         this.redisTemplate = redisTemplate;
         this.objectMapper = objectMapper;
+        this.messagingTemplate = messagingTemplate;
     }
 
     public GpsLocationDto updateLocation(Long commuterId, Long orderId, GpsLocationDto location) {
@@ -41,15 +45,23 @@ public class GpsTrackingService {
         try {
             String json = objectMapper.writeValueAsString(location);
 
-            // Store commuter latest position
+            // 1. Store commuter latest position in Redis
             setInRedis("gullydrop:gps:commuter:" + commuterId, json);
 
-            // If attached to active order, also store order tracking location
+            // 2. Broadcast to STOMP WebSocket topic for commuter
+            if (messagingTemplate != null) {
+                messagingTemplate.convertAndSend("/topic/tracking/commuter/" + commuterId, location);
+            }
+
+            // 3. If attached to active order, also store order tracking location and broadcast
             if (orderId != null) {
                 setInRedis("gullydrop:gps:order:" + orderId, json);
+                if (messagingTemplate != null) {
+                    messagingTemplate.convertAndSend("/topic/tracking/order/" + orderId, location);
+                }
             }
         } catch (Exception ex) {
-            log.error("Failed to serialize or store GPS location in Redis: {}", ex.getMessage());
+            log.error("Failed to serialize, store, or broadcast GPS location: {}", ex.getMessage());
         }
 
         return location;
