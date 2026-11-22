@@ -25,8 +25,8 @@
 | 4 | 4.3 | Navbar, Role Switcher, and Wallet | Completed | `8e453b1` | `npm run build` passed (Navbar, Role Switcher, WalletModal, KycModal, MainLayout) |
 | 4 | 4.4 | Buyer Dashboard | Completed | `616761d` | `npm run build` passed (Product catalog browsing, Escrow order placement, Delivery OTP reveal) |
 | 4 | 4.5 | Seller Dashboard | Completed | `51e36a1` | `npm run build` passed (Inventory publishing, Incoming orders, Pickup OTP reveal) |
-| 4 | 4.6 | Commuter Dashboard | Completed | `Pending` | `npm run build` passed (Commute path publishing, Corridor matches, Order acceptance) |
-| 4 | 4.7 | Leaflet Maps | Pending | - | Map rendering tests |
+| 4 | 4.6 | Commuter Dashboard | Completed | `423957f` | `npm run build` passed (Commute path publishing, Corridor matches, Order acceptance) |
+| 4 | 4.7 | Leaflet Maps | Completed | `Pending` | `npm run build` passed (Interactive Leaflet map, corridor buffer, custom marker pins) |
 | 4 | 4.8 | Tracking and Chat UI | Pending | - | WebSocket client tests |
 | 4 | 4.9 | OTP and Photo UI | Pending | - | Modal workflow tests |
 | 4 | 4.10 | Final Integration | Pending | - | Full E2E verification |
