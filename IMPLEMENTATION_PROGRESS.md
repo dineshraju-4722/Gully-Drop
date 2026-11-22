@@ -1,0 +1,32 @@
+# GullyDrop — Implementation Progress
+
+| Phase | Topic | Description | Status | Commit | Verification |
+|-------|-------|-------------|--------|--------|--------------|
+| 1 | 1.1 | Gradle Backend Setup | Pending | - | `.\gradlew.bat test` |
+| 1 | 1.2 | Docker Infrastructure | Pending | - | `docker compose ps` |
+| 1 | 1.3 | Database Migrations | Pending | - | Flyway migrate / Postgres inspection |
+| 1 | 1.4 | JPA Domain Model | Pending | - | Entity persistence tests |
+| 2 | 2.1 | JWT Authentication | Pending | - | Auth unit & slice tests |
+| 2 | 2.2 | Role Authorization and KYC | Pending | - | RBAC & KYC security tests |
+| 2 | 2.3 | Wallet and Ledger | Pending | - | Wallet transaction tests |
+| 2 | 2.4 | Atomic Escrow | Pending | - | Escrow locking & settlement tests |
+| 2 | 2.5 | Order Lifecycle | Pending | - | Order state machine tests |
+| 2 | 2.6 | Dual OTP Handoff | Pending | - | OTP hash verification tests |
+| 2 | 2.7 | Trust System | Pending | - | Trust score calculation tests |
+| 3 | 3.1 | OSRM Integration | Pending | - | Routing client tests |
+| 3 | 3.2 | Spatial Corridor Matching | Pending | - | PostGIS ST_DWithin tests |
+| 3 | 3.3 | Detour and Assignment | Pending | - | Detour validation tests |
+| 3 | 3.4 | Redis GPS Tracking | Pending | - | Redis cache & TTL tests |
+| 3 | 3.5 | WebSocket Tracking | Pending | - | STOMP broadcast tests |
+| 3 | 3.6 | Order Chat | Pending | - | STOMP chat security tests |
+| 3 | 3.7 | Media Upload | Pending | - | StorageService upload tests |
+| 4 | 4.1 | React Foundation | Pending | - | `npm run build` |
+| 4 | 4.2 | Authentication UI | Pending | - | Vite build + UI render tests |
+| 4 | 4.3 | Navbar, Role Switcher, and Wallet | Pending | - | Component tests |
+| 4 | 4.4 | Buyer Dashboard | Pending | - | Buyer workflow tests |
+| 4 | 4.5 | Seller Dashboard | Pending | - | Seller workflow tests |
+| 4 | 4.6 | Commuter Dashboard | Pending | - | Commuter workflow tests |
+| 4 | 4.7 | Leaflet Maps | Pending | - | Map rendering tests |
+| 4 | 4.8 | Tracking and Chat UI | Pending | - | WebSocket client tests |
+| 4 | 4.9 | OTP and Photo UI | Pending | - | Modal workflow tests |
+| 4 | 4.10 | Final Integration | Pending | - | Full E2E verification |
