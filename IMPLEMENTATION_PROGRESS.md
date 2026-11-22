@@ -5,9 +5,9 @@
 | 1 | 1.1 | Gradle Backend Setup | Completed | `7922bf2` | `.\gradlew.bat test` (Passed) |
 | 1 | 1.2 | Docker Infrastructure | Completed | `8529f88` | `docker compose ps`, `SELECT PostGIS_Version();` (3.4), `redis-cli ping` (PONG) |
 | 1 | 1.3 | Database Migrations | Completed | `8fe9601` | PostgreSQL verified: 6 tables created, 5 GiST spatial indexes |
-| 1 | 1.4 | JPA Domain Model | Completed | `Pending` | `EntityPersistenceTest` passed (JTS Point, LineString, SRID 4326 verified) |
-| 2 | 2.1 | JWT Authentication | In Progress | - | Auth unit & slice tests |
-| 2 | 2.2 | Role Authorization and KYC | Pending | - | RBAC & KYC security tests |
+| 1 | 1.4 | JPA Domain Model | Completed | `21654d5` | `EntityPersistenceTest` passed (JTS Point, LineString, SRID 4326 verified) |
+| 2 | 2.1 | JWT Authentication | Completed | `Pending` | `AuthServiceTest` passed (register, login, JWT token, BCrypt, wallet init) |
+| 2 | 2.2 | Role Authorization and KYC | In Progress | - | RBAC & KYC security tests |
 | 2 | 2.3 | Wallet and Ledger | Pending | - | Wallet transaction tests |
 | 2 | 2.4 | Atomic Escrow | Pending | - | Escrow locking & settlement tests |
 | 2 | 2.5 | Order Lifecycle | Pending | - | Order state machine tests |
