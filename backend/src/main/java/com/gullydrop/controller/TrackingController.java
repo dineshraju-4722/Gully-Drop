@@ -19,16 +19,21 @@ public class TrackingController {
         this.gpsTrackingService = gpsTrackingService;
     }
 
-    @PostMapping("/update")
+    @PostMapping({"/update", "/gps"})
     public ResponseEntity<ApiResponse<GpsLocationDto>> updateLocation(
             @AuthenticationPrincipal UserPrincipal principal,
             @RequestParam(required = false) Long orderId,
             @Valid @RequestBody GpsLocationDto location) {
-        GpsLocationDto updated = gpsTrackingService.updateLocation(principal.getId(), orderId, location);
+        Long effectiveOrderId = (orderId != null) ? orderId : location.getOrderId();
+        Long effectiveCommuterId = (location.getCommuterId() != null)
+                ? location.getCommuterId()
+                : (principal != null ? principal.getId() : 1L);
+
+        GpsLocationDto updated = gpsTrackingService.updateLocation(effectiveCommuterId, effectiveOrderId, location);
         return ResponseEntity.ok(ApiResponse.success(updated, "GPS location updated successfully"));
     }
 
-    @GetMapping("/order/{orderId}")
+    @GetMapping({"/order/{orderId}", "/{orderId}", "/gps/{orderId}"})
     public ResponseEntity<ApiResponse<GpsLocationDto>> getOrderLocation(@PathVariable Long orderId) {
         return gpsTrackingService.getOrderLocation(orderId)
                 .map(loc -> ResponseEntity.ok(ApiResponse.success(loc, "Order tracking location retrieved")))
