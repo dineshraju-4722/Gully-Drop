@@ -17,8 +17,8 @@
 | 3 | 3.2 | Spatial Corridor Matching | Completed | `cd9b477` | `SpatialCorridorMatchingTest` passed (PostGIS ST_DWithin 3,000m corridor, capacity checks) |
 | 3 | 3.3 | Detour and Assignment | Completed | `345d828` | `OrderAssignmentTest` passed (atomic acceptance, detour tolerance validation) |
 | 3 | 3.4 | Redis GPS Tracking | Completed | `f43c566` | `GpsTrackingServiceTest` passed (Redis cache, 10-minute TTL, coordinate validation) |
-| 3 | 3.5 | WebSocket Tracking | Completed | `Pending` | `WebSocketTrackingTest` passed (STOMP topic broadcast /topic/tracking/*) |
-| 3 | 3.6 | Order Chat | Pending | - | STOMP chat security tests |
+| 3 | 3.5 | WebSocket Tracking | Completed | `bb12cf5` | `WebSocketTrackingTest` passed (STOMP topic broadcast /topic/tracking/*) |
+| 3 | 3.6 | Order Chat | Completed | `Pending` | `ChatServiceTest` passed (order participant authorization, phone masking, STOMP broadcast) |
 | 3 | 3.7 | Media Upload | Pending | - | StorageService upload tests |
 | 4 | 4.1 | React Foundation | Pending | - | `npm run build` |
 | 4 | 4.2 | Authentication UI | Pending | - | Vite build + UI render tests |
