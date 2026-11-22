@@ -29,9 +29,7 @@ apiClient.interceptors.response.use(
       response.data &&
       typeof response.data === 'object' &&
       'success' in response.data &&
-      'data' in response.data &&
-      response.data.data !== null &&
-      response.data.data !== undefined
+      'data' in response.data
     ) {
       response.data = response.data.data;
     }

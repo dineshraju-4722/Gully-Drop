@@ -60,11 +60,14 @@ export const OrderTrackingPage: React.FC = () => {
       // Check initial GPS location from Redis cache
       try {
         const gpsRes = await apiClient.get<GpsLocationDto>(`/api/tracking/order/${orderId}`);
-        if (gpsRes.data) {
+        if (gpsRes.data && typeof gpsRes.data.latitude === 'number' && typeof gpsRes.data.longitude === 'number') {
           setCommuterLocation(gpsRes.data);
+        } else {
+          setCommuterLocation(null);
         }
       } catch (e) {
         // GPS not yet published
+        setCommuterLocation(null);
       }
     } catch (err) {
       console.error('Failed to load tracking details:', err);
@@ -79,29 +82,29 @@ export const OrderTrackingPage: React.FC = () => {
     if (!orderId) return;
 
     // Connect WebSocket and subscribe to order tracking & chat topics
-    wsService.connect(() => {
-      // 1. Subscribe to Live GPS topic
-      wsService.subscribe(`/topic/tracking/order/${orderId}`, (msg) => {
-        try {
-          const loc: GpsLocationDto = JSON.parse(msg.body);
+    const unsubGps = wsService.subscribe(`/topic/tracking/order/${orderId}`, (msg) => {
+      try {
+        const loc: GpsLocationDto = JSON.parse(msg.body);
+        if (loc && typeof loc.latitude === 'number' && typeof loc.longitude === 'number') {
           setCommuterLocation(loc);
-        } catch (e) {
-          console.warn('Failed to parse GPS update:', e);
         }
-      });
+      } catch (e) {
+        console.warn('Failed to parse GPS update:', e);
+      }
+    });
 
-      // 2. Subscribe to Order Chat topic
-      wsService.subscribe(`/topic/chat/order/${orderId}`, (msg) => {
-        try {
-          const newMsg: ChatMessageDto = JSON.parse(msg.body);
-          setMessages((prev) => [...prev, newMsg]);
-        } catch (e) {
-          console.warn('Failed to parse chat message:', e);
-        }
-      });
+    const unsubChat = wsService.subscribe(`/topic/chat/order/${orderId}`, (msg) => {
+      try {
+        const newMsg: ChatMessageDto = JSON.parse(msg.body);
+        setMessages((prev) => [...prev, newMsg]);
+      } catch (e) {
+        console.warn('Failed to parse chat message:', e);
+      }
     });
 
     return () => {
+      unsubGps();
+      unsubChat();
       if (simulationTimerRef.current) clearInterval(simulationTimerRef.current);
     };
   }, [orderId]);
@@ -283,11 +286,11 @@ export const OrderTrackingPage: React.FC = () => {
                 label: `Buyer Drop: ${order.dropAddress}`,
               }}
               commuterLocation={
-                commuterLocation
+                commuterLocation && typeof commuterLocation.latitude === 'number' && typeof commuterLocation.longitude === 'number'
                   ? {
                       lat: commuterLocation.latitude,
                       lng: commuterLocation.longitude,
-                      label: `Commuter GPS: ${commuterLocation.speed?.toFixed(1) || 30} km/h`,
+                      label: `Commuter GPS: ${commuterLocation.speed != null ? Number(commuterLocation.speed).toFixed(1) : '30'} km/h`,
                     }
                   : undefined
               }
@@ -299,14 +302,14 @@ export const OrderTrackingPage: React.FC = () => {
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
                 <span className="font-bold text-slate-800">WebSocket Telemetry:</span>
                 <span>
-                  {commuterLocation
+                  {commuterLocation && typeof commuterLocation.latitude === 'number' && typeof commuterLocation.longitude === 'number'
                     ? `Lat: ${commuterLocation.latitude.toFixed(4)}, Lng: ${commuterLocation.longitude.toFixed(4)}`
                     : 'Awaiting commuter GPS broadcast...'}
                 </span>
               </div>
-              {commuterLocation?.speed && (
+              {commuterLocation && commuterLocation.speed != null && (
                 <div className="font-semibold text-purple-700">
-                  Speed: {Math.round(commuterLocation.speed)} km/h
+                  Speed: {Math.round(Number(commuterLocation.speed))} km/h
                 </div>
               )}
             </div>
