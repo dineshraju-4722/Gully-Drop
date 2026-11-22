@@ -9,9 +9,9 @@
 | 2 | 2.1 | JWT Authentication | Completed | `4146923` | `AuthServiceTest` passed (register, login, JWT token, BCrypt, wallet init) |
 | 2 | 2.2 | Role Authorization and KYC | Completed | `1cb64d0` | `UserServiceTest` passed (KYC submit, demo verify, multi-role, commuter trust limits) |
 | 2 | 2.3 | Wallet and Ledger | Completed | `e483597` | `WalletServiceTest` passed (top-up, escrow lock/release/refund, ledger audit trail) |
-| 2 | 2.4 | Atomic Escrow | Completed | `Pending` | `EscrowServiceTest` passed (atomic lock, delivery payout, idempotency, refund) |
-| 2 | 2.5 | Order Lifecycle | In Progress | - | Order state machine tests |
-| 2 | 2.6 | Dual OTP Handoff | Pending | - | OTP hash verification tests |
+| 2 | 2.4 | Atomic Escrow | Completed | `4f2dea8` | `EscrowServiceTest` passed (atomic lock, delivery payout, idempotency, refund) |
+| 2 | 2.5 | Order Lifecycle | Completed | `Pending` | `OrderServiceTest` passed (order creation, escrow lock, state machine, cancel refund) |
+| 2 | 2.6 | Dual OTP Handoff | In Progress | - | OTP hash verification tests |
 | 2 | 2.7 | Trust System | Pending | - | Trust score calculation tests |
 | 3 | 3.1 | OSRM Integration | Pending | - | Routing client tests |
 | 3 | 3.2 | Spatial Corridor Matching | Pending | - | PostGIS ST_DWithin tests |

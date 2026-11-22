@@ -1,0 +1,77 @@
+package com.gullydrop.controller;
+
+import com.gullydrop.dto.common.ApiResponse;
+import com.gullydrop.dto.order.CreateOrderRequest;
+import com.gullydrop.dto.order.OrderDto;
+import com.gullydrop.security.UserPrincipal;
+import com.gullydrop.service.OrderService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/orders")
+public class OrderController {
+
+    private final OrderService orderService;
+
+    public OrderController(OrderService orderService) {
+        this.orderService = orderService;
+    }
+
+    @PostMapping
+    public ResponseEntity<ApiResponse<OrderDto>> createOrder(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @Valid @RequestBody CreateOrderRequest request) {
+        OrderDto order = orderService.createOrder(principal.getId(), request);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success(order, "Order created and escrow locked successfully"));
+    }
+
+    @PostMapping("/{id}/match")
+    public ResponseEntity<ApiResponse<OrderDto>> matchOrder(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long id,
+            @RequestParam(required = false) Long tripId) {
+        OrderDto order = orderService.matchOrder(principal.getId(), tripId, id);
+        return ResponseEntity.ok(ApiResponse.success(order, "Order matched to commuter successfully"));
+    }
+
+    @PostMapping("/{id}/cancel")
+    public ResponseEntity<ApiResponse<OrderDto>> cancelOrder(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long id) {
+        OrderDto order = orderService.cancelOrder(principal.getId(), id);
+        return ResponseEntity.ok(ApiResponse.success(order, "Order cancelled and refunded successfully"));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<OrderDto>> getOrderById(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long id) {
+        OrderDto order = orderService.getOrderById(principal.getId(), id);
+        return ResponseEntity.ok(ApiResponse.success(order, "Order details retrieved"));
+    }
+
+    @GetMapping("/buyer")
+    public ResponseEntity<ApiResponse<List<OrderDto>>> getBuyerOrders(@AuthenticationPrincipal UserPrincipal principal) {
+        List<OrderDto> orders = orderService.getBuyerOrders(principal.getId());
+        return ResponseEntity.ok(ApiResponse.success(orders, "Buyer orders retrieved"));
+    }
+
+    @GetMapping("/seller")
+    public ResponseEntity<ApiResponse<List<OrderDto>>> getSellerOrders(@AuthenticationPrincipal UserPrincipal principal) {
+        List<OrderDto> orders = orderService.getSellerOrders(principal.getId());
+        return ResponseEntity.ok(ApiResponse.success(orders, "Seller orders retrieved"));
+    }
+
+    @GetMapping("/commuter")
+    public ResponseEntity<ApiResponse<List<OrderDto>>> getCommuterOrders(@AuthenticationPrincipal UserPrincipal principal) {
+        List<OrderDto> orders = orderService.getCommuterOrders(principal.getId());
+        return ResponseEntity.ok(ApiResponse.success(orders, "Commuter deliveries retrieved"));
+    }
+}
