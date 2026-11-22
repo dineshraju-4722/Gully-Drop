@@ -1,0 +1,168 @@
+import React, { useState } from 'react';
+import { useAuth } from '../hooks/useAuth';
+import { useWallet } from '../context/WalletContext';
+import { Role } from '../types';
+import { apiClient } from '../api/client';
+import {
+  Wallet as WalletIcon,
+  ShieldCheck,
+  ShieldAlert,
+  LogOut,
+  Plus,
+  RefreshCw,
+  ShoppingBag,
+  Store,
+  Navigation,
+  User as UserIcon,
+} from 'lucide-react';
+
+interface NavbarProps {
+  onOpenWallet: () => void;
+  onOpenKyc: () => void;
+}
+
+export const Navbar: React.FC<NavbarProps> = ({ onOpenWallet, onOpenKyc }) => {
+  const { user, activeRole, switchRole, logout, refreshUser } = useAuth();
+  const { wallet } = useWallet();
+  const [addingRole, setAddingRole] = useState(false);
+
+  const availableRoles: Role[] = ['BUYER', 'SELLER', 'COMMUTER'];
+
+  const handleAddRole = async (roleToAdd: Role) => {
+    try {
+      setAddingRole(true);
+      await apiClient.post('/api/users/roles', { role: roleToAdd });
+      await refreshUser();
+      switchRole(roleToAdd);
+    } catch (err) {
+      console.error('Failed to add role:', err);
+    } finally {
+      setAddingRole(false);
+    }
+  };
+
+  const getRoleIcon = (role: Role) => {
+    switch (role) {
+      case 'BUYER':
+        return <ShoppingBag className="w-3.5 h-3.5" />;
+      case 'SELLER':
+        return <Store className="w-3.5 h-3.5" />;
+      case 'COMMUTER':
+        return <Navigation className="w-3.5 h-3.5" />;
+      default:
+        return <UserIcon className="w-3.5 h-3.5" />;
+    }
+  };
+
+  return (
+    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-xs">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        {/* Brand */}
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white font-black text-lg flex items-center justify-center shadow-md shadow-emerald-600/20">
+            GD
+          </div>
+          <div>
+            <div className="text-base font-extrabold text-slate-900 tracking-tight leading-none">
+              GullyDrop
+            </div>
+            <div className="text-[10px] font-semibold text-emerald-700 tracking-wider uppercase mt-0.5">
+              Hyperlocal Network
+            </div>
+          </div>
+        </div>
+
+        {/* Center: Role Switcher */}
+        {user && (
+          <div className="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200">
+            {availableRoles.map((role) => {
+              const hasRole = user.roles.includes(role);
+              const isActive = activeRole === role;
+
+              if (hasRole) {
+                return (
+                  <button
+                    key={role}
+                    onClick={() => switchRole(role)}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-white text-emerald-800 shadow-sm shadow-slate-200'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                    }`}
+                  >
+                    {getRoleIcon(role)}
+                    <span>{role}</span>
+                  </button>
+                );
+              } else {
+                return (
+                  <button
+                    key={role}
+                    disabled={addingRole}
+                    onClick={() => handleAddRole(role)}
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer"
+                    title={`Add ${role} persona to account`}
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>+{role}</span>
+                  </button>
+                );
+              }
+            })}
+          </div>
+        )}
+
+        {/* Right action pills: KYC, Wallet, User & Logout */}
+        <div className="flex items-center gap-2.5">
+          {user && (
+            <>
+              {/* KYC status pill */}
+              <button
+                onClick={onOpenKyc}
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                  user.kycStatus === 'VERIFIED'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
+                    : user.kycStatus === 'PENDING'
+                    ? 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
+                    : 'bg-rose-50 border-rose-200 text-rose-800 hover:bg-rose-100'
+                }`}
+                title="Click to view KYC / Verify"
+              >
+                {user.kycStatus === 'VERIFIED' ? (
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                ) : (
+                  <ShieldAlert className="w-3.5 h-3.5 text-amber-600" />
+                )}
+                <span>KYC: {user.kycStatus}</span>
+              </button>
+
+              {/* Wallet pill */}
+              <button
+                onClick={onOpenWallet}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition-all cursor-pointer"
+                title="Open GullyDrop Wallet"
+              >
+                <WalletIcon className="w-3.5 h-3.5 text-emerald-400" />
+                <span>₹{wallet?.availableBalance != null ? Number(wallet.availableBalance).toFixed(2) : '0.00'}</span>
+              </button>
+
+              {/* User menu / Logout */}
+              <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
+                <span className="text-xs font-medium text-slate-700 hidden md:inline">
+                  {user.fullName.split(' ')[0]}
+                </span>
+                <button
+                  onClick={logout}
+                  className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500 hover:text-rose-600 transition-colors cursor-pointer"
+                  title="Logout"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+};

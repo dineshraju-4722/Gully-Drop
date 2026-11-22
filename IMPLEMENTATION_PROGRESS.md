@@ -21,8 +21,8 @@
 | 3 | 3.6 | Order Chat | Completed | `ab1e06b` | `ChatServiceTest` passed (order participant authorization, phone masking, STOMP broadcast) |
 | 3 | 3.7 | Media Upload | Completed | `03694fc` | `FileSystemStorageServiceTest` passed (path traversal defense, extension whitelist, secure storage) |
 | 4 | 4.1 | React Foundation | Completed | `597f101` | `npm run build` passed (React 19 + TypeScript + Vite + Tailwind CSS) |
-| 4 | 4.2 | Authentication UI | Completed | `Pending` | `npm run build` passed (AuthContext, Login/Register forms, ProtectedRoute) |
-| 4 | 4.3 | Navbar, Role Switcher, and Wallet | Pending | - | Component tests |
+| 4 | 4.2 | Authentication UI | Completed | `ad8343d` | `npm run build` passed (AuthContext, Login/Register forms, ProtectedRoute) |
+| 4 | 4.3 | Navbar, Role Switcher, and Wallet | Completed | `Pending` | `npm run build` passed (Navbar, Role Switcher, WalletModal, KycModal, MainLayout) |
 | 4 | 4.4 | Buyer Dashboard | Pending | - | Buyer workflow tests |
 | 4 | 4.5 | Seller Dashboard | Pending | - | Seller workflow tests |
 | 4 | 4.6 | Commuter Dashboard | Pending | - | Commuter workflow tests |
