@@ -1,20 +1,11 @@
 package com.gullydrop.config;
 
-import com.gullydrop.entity.CommuterTrip;
-import com.gullydrop.entity.Product;
-import com.gullydrop.entity.User;
-import com.gullydrop.entity.Wallet;
-import com.gullydrop.entity.WalletLedger;
-import com.gullydrop.enums.KycStatus;
-import com.gullydrop.enums.PackageTier;
-import com.gullydrop.enums.Role;
-import com.gullydrop.enums.TransactionType;
-import com.gullydrop.enums.TripStatus;
-import com.gullydrop.repository.CommuterTripRepository;
-import com.gullydrop.repository.ProductRepository;
-import com.gullydrop.repository.UserRepository;
-import com.gullydrop.repository.WalletLedgerRepository;
-import com.gullydrop.repository.WalletRepository;
+import com.gullydrop.dto.tracking.GpsLocationDto;
+import com.gullydrop.entity.*;
+import com.gullydrop.enums.*;
+import com.gullydrop.repository.*;
+import com.gullydrop.service.DeliveryService;
+import com.gullydrop.service.GpsTrackingService;
 import com.gullydrop.spatial.GeometryUtils;
 import org.locationtech.jts.geom.Coordinate;
 import org.slf4j.Logger;
@@ -27,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
@@ -39,6 +31,10 @@ public class DataInitializer implements CommandLineRunner {
     private final WalletLedgerRepository walletLedgerRepository;
     private final ProductRepository productRepository;
     private final CommuterTripRepository commuterTripRepository;
+    private final OrderRepository orderRepository;
+    private final ChatMessageRepository chatMessageRepository;
+    private final DeliveryService deliveryService;
+    private final GpsTrackingService gpsTrackingService;
     private final PasswordEncoder passwordEncoder;
 
     public DataInitializer(
@@ -47,12 +43,20 @@ public class DataInitializer implements CommandLineRunner {
             WalletLedgerRepository walletLedgerRepository,
             ProductRepository productRepository,
             CommuterTripRepository commuterTripRepository,
+            OrderRepository orderRepository,
+            ChatMessageRepository chatMessageRepository,
+            DeliveryService deliveryService,
+            GpsTrackingService gpsTrackingService,
             PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.walletRepository = walletRepository;
         this.walletLedgerRepository = walletLedgerRepository;
         this.productRepository = productRepository;
         this.commuterTripRepository = commuterTripRepository;
+        this.orderRepository = orderRepository;
+        this.chatMessageRepository = chatMessageRepository;
+        this.deliveryService = deliveryService;
+        this.gpsTrackingService = gpsTrackingService;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -62,6 +66,7 @@ public class DataInitializer implements CommandLineRunner {
         seedUsersAndWallets();
         seedProducts();
         seedCommuterTrips();
+        seedRealisticOrdersAndChat();
     }
 
     private void seedUsersAndWallets() {
@@ -132,80 +137,331 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void seedProducts() {
-        if (productRepository.count() == 0) {
+        if (productRepository.count() < 10) {
             User seller = userRepository.findByEmail("seller@gullydrop.com").orElse(null);
             if (seller == null) return;
 
-            Product p1 = Product.builder()
-                    .seller(seller)
-                    .title("Artisan Sourdough Bread")
-                    .description("Freshly baked crusty sourdough loaf from wood fired oven.")
-                    .price(new BigDecimal("220.00"))
-                    .category("Bakery")
-                    .packageTier(PackageTier.BACKPACK)
-                    .maxTransitMinutes(45)
-                    .pickupLocation(GeometryUtils.createPoint(77.6066, 12.9756)) // (lng, lat)
-                    .pickupAddress("MG Road Metro Station, Bengaluru")
-                    .isAvailable(true)
-                    .build();
+            List<Product> catalog = List.of(
+                    Product.builder()
+                            .seller(seller)
+                            .title("Artisan Sourdough Bread")
+                            .description("Freshly baked crusty sourdough loaf from wood fired oven.")
+                            .price(new BigDecimal("220.00"))
+                            .category("Bakery")
+                            .packageTier(PackageTier.BACKPACK)
+                            .maxTransitMinutes(45)
+                            .pickupLocation(GeometryUtils.createPoint(77.6066, 12.9756))
+                            .pickupAddress("MG Road Metro Station, Bengaluru")
+                            .isAvailable(true)
+                            .build(),
 
-            Product p2 = Product.builder()
-                    .seller(seller)
-                    .title("Wireless Mechanical Keyboard")
-                    .description("Compact 75% mechanical keyboard with braided USB cable.")
-                    .price(new BigDecimal("750.00"))
-                    .category("Electronics")
-                    .packageTier(PackageTier.TWO_WHEELER_FOOTBOARD)
-                    .maxTransitMinutes(60)
-                    .pickupLocation(GeometryUtils.createPoint(77.6412, 12.9719)) // (lng, lat)
-                    .pickupAddress("100ft Road, Indiranagar, Bengaluru")
-                    .isAvailable(true)
-                    .build();
+                    Product.builder()
+                            .seller(seller)
+                            .title("Wireless Mechanical Keyboard")
+                            .description("Compact 75% mechanical keyboard with braided USB cable.")
+                            .price(new BigDecimal("750.00"))
+                            .category("Electronics")
+                            .packageTier(PackageTier.TWO_WHEELER_FOOTBOARD)
+                            .maxTransitMinutes(60)
+                            .pickupLocation(GeometryUtils.createPoint(77.6412, 12.9719))
+                            .pickupAddress("100ft Road, Indiranagar, Bengaluru")
+                            .isAvailable(true)
+                            .build(),
 
-            Product p3 = Product.builder()
-                    .seller(seller)
-                    .title("Organic Arabica Coffee Beans")
-                    .description("500g roasted estate beans from Chikmagalur.")
-                    .price(new BigDecimal("420.00"))
-                    .category("Groceries")
-                    .packageTier(PackageTier.BACKPACK)
-                    .maxTransitMinutes(60)
-                    .pickupLocation(GeometryUtils.createPoint(77.6245, 12.9352)) // (lng, lat)
-                    .pickupAddress("Sony World Junction, Koramangala, Bengaluru")
-                    .isAvailable(true)
-                    .build();
+                    Product.builder()
+                            .seller(seller)
+                            .title("Organic Arabica Coffee Beans")
+                            .description("500g roasted single-estate beans from Chikmagalur.")
+                            .price(new BigDecimal("420.00"))
+                            .category("Groceries")
+                            .packageTier(PackageTier.BACKPACK)
+                            .maxTransitMinutes(60)
+                            .pickupLocation(GeometryUtils.createPoint(77.6245, 12.9352))
+                            .pickupAddress("Sony World Junction, Koramangala, Bengaluru")
+                            .isAvailable(true)
+                            .build(),
 
-            productRepository.saveAll(List.of(p1, p2, p3));
-            log.info("Seeded initial demo store products");
+                    Product.builder()
+                            .seller(seller)
+                            .title("Belgian Chocolate Croissants (Pack of 4)")
+                            .description("Flaky butter croissants filled with 70% dark Belgian cocoa.")
+                            .price(new BigDecimal("340.00"))
+                            .category("Bakery")
+                            .packageTier(PackageTier.BACKPACK)
+                            .maxTransitMinutes(45)
+                            .pickupLocation(GeometryUtils.createPoint(77.6030, 12.9750))
+                            .pickupAddress("Church Street, Bengaluru")
+                            .isAvailable(true)
+                            .build(),
+
+                    Product.builder()
+                            .seller(seller)
+                            .title("Farm-Fresh Alphonso Mango Crate (3kg)")
+                            .description("Direct from Ratnagiri orchard, naturally ripened sweet mangoes.")
+                            .price(new BigDecimal("650.00"))
+                            .category("Groceries")
+                            .packageTier(PackageTier.TWO_WHEELER_FOOTBOARD)
+                            .maxTransitMinutes(90)
+                            .pickupLocation(GeometryUtils.createPoint(77.6389, 12.9116))
+                            .pickupAddress("HSR Layout Sector 1, Bengaluru")
+                            .isAvailable(true)
+                            .build(),
+
+                    Product.builder()
+                            .seller(seller)
+                            .title("ANC Studio Wireless Earbuds")
+                            .description("Hi-Fi sound with active noise cancellation and wireless charging case.")
+                            .price(new BigDecimal("1299.00"))
+                            .category("Electronics")
+                            .packageTier(PackageTier.BACKPACK)
+                            .maxTransitMinutes(60)
+                            .pickupLocation(GeometryUtils.createPoint(77.7380, 12.9863))
+                            .pickupAddress("ITPL Main Road, Whitefield, Bengaluru")
+                            .isAvailable(true)
+                            .build(),
+
+                    Product.builder()
+                            .seller(seller)
+                            .title("Heavy Duty Dual Monitor Desk Arm")
+                            .description("Gas spring ergonomic mount supporting dual 32-inch displays.")
+                            .price(new BigDecimal("1850.00"))
+                            .category("Electronics")
+                            .packageTier(PackageTier.CAR_TRUNK)
+                            .maxTransitMinutes(120)
+                            .pickupLocation(GeometryUtils.createPoint(77.6762, 12.9260))
+                            .pickupAddress("EcoSpace Business Park, Bellandur, Bengaluru")
+                            .isAvailable(true)
+                            .build(),
+
+                    Product.builder()
+                            .seller(seller)
+                            .title("Emergency First-Aid Kit & Pulse Oximeter")
+                            .description("Comprehensive medical trauma essentials with CE-certified oximeter.")
+                            .price(new BigDecimal("520.00"))
+                            .category("Pharmacy")
+                            .packageTier(PackageTier.BACKPACK)
+                            .maxTransitMinutes(30)
+                            .pickupLocation(GeometryUtils.createPoint(77.5841, 12.9298))
+                            .pickupAddress("Jayanagar 4th Block Complex, Bengaluru")
+                            .isAvailable(true)
+                            .build(),
+
+                    Product.builder()
+                            .seller(seller)
+                            .title("Notarized Legal Affidavit Envelopes")
+                            .description("Urgent sealed court filing documentation, water-resistant pouch.")
+                            .price(new BigDecimal("180.00"))
+                            .category("Documents")
+                            .packageTier(PackageTier.BACKPACK)
+                            .maxTransitMinutes(45)
+                            .pickupLocation(GeometryUtils.createPoint(77.5908, 12.9797))
+                            .pickupAddress("High Court Gate, Vidhana Soudha, Bengaluru")
+                            .isAvailable(true)
+                            .build(),
+
+                    Product.builder()
+                            .seller(seller)
+                            .title("Handcrafted Terracotta Bonsai Planter")
+                            .description("Glazed artisan ceramic pot with drainage tray for indoor succulents.")
+                            .price(new BigDecimal("460.00"))
+                            .category("Gifts")
+                            .packageTier(PackageTier.TWO_WHEELER_FOOTBOARD)
+                            .maxTransitMinutes(90)
+                            .pickupLocation(GeometryUtils.createPoint(77.5701, 13.0031))
+                            .pickupAddress("8th Cross, Malleshwaram, Bengaluru")
+                            .isAvailable(true)
+                            .build()
+            );
+
+            // Save non-existing
+            for (Product p : catalog) {
+                if (!productRepository.existsByTitle(p.getTitle())) {
+                    productRepository.save(p);
+                }
+            }
+            log.info("Populated rich 10-item product catalog");
         }
     }
 
     private void seedCommuterTrips() {
-        if (commuterTripRepository.count() == 0) {
-            User commuter = userRepository.findByEmail("commuter@gullydrop.com").orElse(null);
-            if (commuter == null) return;
+        User commuter = userRepository.findByEmail("commuter@gullydrop.com").orElse(null);
+        if (commuter == null) return;
 
-            // Route from MG Road to Koramangala
-            List<Coordinate> routeCoords = List.of(
+        if (commuterTripRepository.count() < 3) {
+            // Corridor 1: MG Road to Koramangala
+            List<Coordinate> c1 = List.of(
                     new Coordinate(77.5946, 12.9716),
                     new Coordinate(77.6066, 12.9650),
                     new Coordinate(77.6180, 12.9500),
                     new Coordinate(77.6245, 12.9352)
             );
-
-            CommuterTrip trip = CommuterTrip.builder()
+            CommuterTrip t1 = CommuterTrip.builder()
                     .commuter(commuter)
                     .originPoint(GeometryUtils.createPoint(77.5946, 12.9716))
                     .destinationPoint(GeometryUtils.createPoint(77.6245, 12.9352))
-                    .routePath(GeometryUtils.createLineString(routeCoords))
-                    .departureTime(Instant.now().plus(2, ChronoUnit.HOURS))
+                    .routePath(GeometryUtils.createLineString(c1))
+                    .departureTime(Instant.now().plus(1, ChronoUnit.HOURS))
                     .maxDetourMinutes(20)
                     .availableCapacityTier(PackageTier.BACKPACK)
                     .status(TripStatus.OPEN)
                     .build();
 
-            commuterTripRepository.save(trip);
-            log.info("Seeded initial demo commuter route");
+            // Corridor 2: Indiranagar to Whitefield
+            List<Coordinate> c2 = List.of(
+                    new Coordinate(77.6412, 12.9719),
+                    new Coordinate(77.6700, 12.9750),
+                    new Coordinate(77.7000, 12.9800),
+                    new Coordinate(77.7380, 12.9863)
+            );
+            CommuterTrip t2 = CommuterTrip.builder()
+                    .commuter(commuter)
+                    .originPoint(GeometryUtils.createPoint(77.6412, 12.9719))
+                    .destinationPoint(GeometryUtils.createPoint(77.7380, 12.9863))
+                    .routePath(GeometryUtils.createLineString(c2))
+                    .departureTime(Instant.now().plus(2, ChronoUnit.HOURS))
+                    .maxDetourMinutes(25)
+                    .availableCapacityTier(PackageTier.TWO_WHEELER_FOOTBOARD)
+                    .status(TripStatus.OPEN)
+                    .build();
+
+            // Corridor 3: HSR Layout to Electronic City
+            List<Coordinate> c3 = List.of(
+                    new Coordinate(77.6389, 12.9116),
+                    new Coordinate(77.6500, 12.8800),
+                    new Coordinate(77.6780, 12.8452)
+            );
+            CommuterTrip t3 = CommuterTrip.builder()
+                    .commuter(commuter)
+                    .originPoint(GeometryUtils.createPoint(77.6389, 12.9116))
+                    .destinationPoint(GeometryUtils.createPoint(77.6780, 12.8452))
+                    .routePath(GeometryUtils.createLineString(c3))
+                    .departureTime(Instant.now().plus(3, ChronoUnit.HOURS))
+                    .maxDetourMinutes(15)
+                    .availableCapacityTier(PackageTier.CAR_TRUNK)
+                    .status(TripStatus.OPEN)
+                    .build();
+
+            commuterTripRepository.saveAll(List.of(t1, t2, t3));
+            log.info("Populated 3 active commute corridors");
         }
+    }
+
+    private void seedRealisticOrdersAndChat() {
+        if (orderRepository.count() >= 4) return;
+
+        User buyer = userRepository.findByEmail("buyer@gullydrop.com").orElse(null);
+        User seller = userRepository.findByEmail("seller@gullydrop.com").orElse(null);
+        User commuter = userRepository.findByEmail("commuter@gullydrop.com").orElse(null);
+        if (buyer == null || seller == null || commuter == null) return;
+
+        List<Product> products = productRepository.findAll();
+        if (products.size() < 4) return;
+
+        List<CommuterTrip> trips = commuterTripRepository.findAll();
+        CommuterTrip activeTrip = trips.isEmpty() ? null : trips.get(0);
+
+        // 1. Order in CREATED status (Awaiting matching along corridor)
+        Order o1 = Order.builder()
+                .buyer(buyer)
+                .seller(seller)
+                .product(products.get(2)) // Organic Coffee
+                .dropLocation(GeometryUtils.createPoint(77.6430, 12.9730))
+                .dropAddress("12th Main Road, Indiranagar, Bengaluru")
+                .itemAmount(products.get(2).getPrice())
+                .deliveryFee(new BigDecimal("40.00"))
+                .status(OrderStatus.CREATED)
+                .build();
+        orderRepository.save(o1);
+
+        // 2. Order in MATCHED status (Commuter assigned, seller has Pickup OTP card visible)
+        String plainPickupOtp = "234567";
+        String plainDeliveryOtp = "765432";
+        Order o2 = Order.builder()
+                .buyer(buyer)
+                .seller(seller)
+                .commuter(commuter)
+                .trip(activeTrip)
+                .product(products.get(3)) // Croissants
+                .dropLocation(GeometryUtils.createPoint(77.6200, 12.9400))
+                .dropAddress("5th Block, Koramangala, Bengaluru")
+                .itemAmount(products.get(3).getPrice())
+                .deliveryFee(new BigDecimal("45.00"))
+                .status(OrderStatus.MATCHED)
+                .pickupOtpHash(passwordEncoder.encode(plainPickupOtp))
+                .deliveryOtpHash(passwordEncoder.encode(plainDeliveryOtp))
+                .build();
+        Order savedO2 = orderRepository.save(o2);
+        deliveryService.storeOtps(savedO2.getId(), plainPickupOtp, plainDeliveryOtp);
+
+        // 3. Order in IN_TRANSIT status (Picked up, live tracking & chat active, buyer has Delivery OTP)
+        String plainPickupOtp3 = "345678";
+        String plainDeliveryOtp3 = "876543";
+        Order o3 = Order.builder()
+                .buyer(buyer)
+                .seller(seller)
+                .commuter(commuter)
+                .trip(activeTrip)
+                .product(products.get(1)) // Keyboard
+                .dropLocation(GeometryUtils.createPoint(77.7380, 12.9863))
+                .dropAddress("Prestige Shantiniketan, Whitefield, Bengaluru")
+                .itemAmount(products.get(1).getPrice())
+                .deliveryFee(new BigDecimal("50.00"))
+                .status(OrderStatus.IN_TRANSIT)
+                .pickupOtpHash(passwordEncoder.encode(plainPickupOtp3))
+                .deliveryOtpHash(passwordEncoder.encode(plainDeliveryOtp3))
+                .pickupPhotoUrl("/api/media/files/proofs/sample_pickup_box.png")
+                .build();
+        Order savedO3 = orderRepository.save(o3);
+        deliveryService.storeOtps(savedO3.getId(), plainPickupOtp3, plainDeliveryOtp3);
+
+        // Seed real-time GPS location for Order 3 in Redis
+        GpsLocationDto liveLoc = GpsLocationDto.builder()
+                .commuterId(commuter.getId())
+                .orderId(savedO3.getId())
+                .latitude(12.9750)
+                .longitude(77.6800)
+                .speed(42.5)
+                .heading(85.0)
+                .accuracy(4.0)
+                .timestamp(Instant.now())
+                .build();
+        gpsTrackingService.updateLocation(commuter.getId(), savedO3.getId(), liveLoc);
+
+        // Seed Chat Messages on Order 3
+        ChatMessage m1 = ChatMessage.builder()
+                .order(savedO3)
+                .sender(seller)
+                .messageText("Package has been securely packed with bubble wrap and handed to Vikram!")
+                .build();
+        ChatMessage m2 = ChatMessage.builder()
+                .order(savedO3)
+                .sender(commuter)
+                .messageText("On my way along Old Airport Road! Estimated delivery in 20 minutes.")
+                .build();
+        ChatMessage m3 = ChatMessage.builder()
+                .order(savedO3)
+                .sender(buyer)
+                .messageText("Sounds great Vikram! I will be waiting at the tower reception with the Delivery OTP.")
+                .build();
+        chatMessageRepository.saveAll(List.of(m1, m2, m3));
+
+        // 4. Order in COMPLETED status (Settled payouts)
+        Order o4 = Order.builder()
+                .buyer(buyer)
+                .seller(seller)
+                .commuter(commuter)
+                .trip(activeTrip)
+                .product(products.get(0)) // Sourdough
+                .dropLocation(GeometryUtils.createPoint(77.6100, 12.9600))
+                .dropAddress("Richmond Town, Bengaluru")
+                .itemAmount(products.get(0).getPrice())
+                .deliveryFee(new BigDecimal("35.00"))
+                .status(OrderStatus.COMPLETED)
+                .pickupPhotoUrl("/api/media/files/proofs/sample_pickup_box.png")
+                .deliveryPhotoUrl("/api/media/files/proofs/sample_delivery_doorstep.png")
+                .build();
+        orderRepository.save(o4);
+
+        log.info("Populated demo orders across CREATED, MATCHED, IN_TRANSIT, and COMPLETED states with live GPS & Chat");
     }
 }
