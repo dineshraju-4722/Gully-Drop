@@ -1,15 +1,23 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { UserPlus, AlertCircle, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { Role } from '../types';
 
+const parseRoleParam = (value: string | null): Role => {
+  if (value === 'SELLER' || value === 'COMMUTER' || value === 'BUYER') {
+    return value;
+  }
+  return 'BUYER';
+};
+
 export const RegisterPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<Role>('BUYER');
+  const [role, setRole] = useState<Role>(() => parseRoleParam(searchParams.get('role')));
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
