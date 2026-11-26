@@ -19,4 +19,6 @@ public class RouteResponse {
     private Double durationMinutes;
     private List<Coordinate> coordinates;
     private LineString routeLineString;
+    @Builder.Default
+    private String routingSource = "OSRM_LIVE";
 }

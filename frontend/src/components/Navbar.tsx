@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useWallet } from '../context/WalletContext';
 import { Role } from '../types';
@@ -71,19 +72,19 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenWallet, onOpenKyc }) => {
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white font-black text-lg flex items-center justify-center shadow-md shadow-emerald-600/20">
+        <Link to="/" className="flex items-center gap-3 hover:opacity-90 transition-opacity">
+          <div className="w-10 h-10 rounded-xl bg-emerald-700 text-white font-display font-bold text-lg flex items-center justify-center shadow-xs">
             GD
           </div>
           <div>
-            <div className="text-base font-extrabold text-slate-900 tracking-tight leading-none">
+            <div className="text-base font-display font-bold text-slate-900 tracking-tight leading-none">
               GullyDrop
             </div>
             <div className="text-[11px] font-medium text-emerald-700 mt-0.5">
               Neighborhood deliveries on daily routes
             </div>
           </div>
-        </div>
+        </Link>
 
         {/* Center: Role Switcher */}
         {user && (

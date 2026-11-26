@@ -84,6 +84,7 @@ public class OsrmRoutingService {
                                 .durationMinutes(durationSec / 60.0)
                                 .coordinates(coordinates)
                                 .routeLineString(lineString)
+                                .routingSource("OSRM_LIVE")
                                 .build();
                     }
                 }
@@ -132,6 +133,7 @@ public class OsrmRoutingService {
                 .durationMinutes(durationSec / 60.0)
                 .coordinates(coordinates)
                 .routeLineString(lineString)
+                .routingSource("ROAD_FACTOR_ESTIMATE")
                 .build();
     }
 

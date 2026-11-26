@@ -13,7 +13,7 @@ export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from = (location.state as any)?.from?.pathname || '/';
+  const from = (location.state as any)?.from?.pathname || '/dashboard';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -136,11 +136,16 @@ export const LoginPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="mt-6 text-center text-xs text-slate-500">
-            Don't have an account?{' '}
-            <Link to="/register" className="text-emerald-600 font-semibold hover:underline inline-flex items-center gap-0.5">
-              Create account <ArrowRight className="w-3 h-3" />
+          <div className="mt-6 flex items-center justify-between text-xs text-slate-500">
+            <Link to="/" className="text-slate-500 hover:text-slate-800 font-medium">
+              ← Back to Website
             </Link>
+            <div>
+              Don&apos;t have an account?{' '}
+              <Link to="/register" className="text-emerald-600 font-semibold hover:underline inline-flex items-center gap-0.5">
+                Create account <ArrowRight className="w-3 h-3" />
+              </Link>
+            </div>
           </div>
         </div>
       </div>

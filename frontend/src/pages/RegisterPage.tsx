@@ -23,7 +23,7 @@ export const RegisterPage: React.FC = () => {
 
     try {
       await register(fullName, email, phone, password, role);
-      navigate('/', { replace: true });
+      navigate('/dashboard', { replace: true });
     } catch (err: any) {
       const msg = err.response?.data?.message || 'Registration failed. Please check your details.';
       setError(msg);
