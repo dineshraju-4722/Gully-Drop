@@ -1,5 +1,8 @@
 package com.gullydrop.controller;
 
+import com.gullydrop.dto.buyer.CancelOrderRequest;
+import com.gullydrop.dto.buyer.OrderReceiptDto;
+import com.gullydrop.dto.buyer.RefundRequestDto;
 import com.gullydrop.dto.common.ApiResponse;
 import com.gullydrop.dto.order.CreateOrderRequest;
 import com.gullydrop.dto.order.OrderDto;
@@ -47,9 +50,28 @@ public class OrderController {
     @PostMapping("/{id}/cancel")
     public ResponseEntity<ApiResponse<OrderDto>> cancelOrder(
             @AuthenticationPrincipal UserPrincipal principal,
-            @PathVariable Long id) {
-        OrderDto order = orderService.cancelOrder(principal.getId(), id);
+            @PathVariable Long id,
+            @Valid @RequestBody(required = false) CancelOrderRequest request) {
+        String reason = request != null ? request.getReason() : null;
+        OrderDto order = orderService.cancelOrder(principal.getId(), id, reason);
         return ResponseEntity.ok(ApiResponse.success(order, "Order cancelled and refunded successfully"));
+    }
+
+    @PostMapping("/{id}/refund-request")
+    public ResponseEntity<ApiResponse<OrderDto>> requestRefund(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long id,
+            @Valid @RequestBody RefundRequestDto request) {
+        OrderDto order = orderService.requestRefund(principal.getId(), id, request.getReason());
+        return ResponseEntity.ok(ApiResponse.success(order, "Refund request submitted for review"));
+    }
+
+    @GetMapping("/{id}/receipt")
+    public ResponseEntity<ApiResponse<OrderReceiptDto>> getOrderReceipt(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long id) {
+        OrderReceiptDto receipt = orderService.getOrderReceipt(principal.getId(), id);
+        return ResponseEntity.ok(ApiResponse.success(receipt, "Order receipt generated"));
     }
 
     @GetMapping("/{id}")

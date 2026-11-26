@@ -9,6 +9,11 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 @Data
 @NoArgsConstructor
@@ -28,10 +33,25 @@ public class ProductDto {
     private Double pickupLongitude;
     private String pickupAddress;
     private Boolean isAvailable;
+    private Integer stockQuantity;
+    private String imageUrl;
+    private List<String> galleryUrls;
+    private BigDecimal averageRating;
+    private Integer reviewCount;
     private Instant createdAt;
 
     public static ProductDto fromEntity(Product product) {
         if (product == null) return null;
+        Set<String> gallery = new LinkedHashSet<>();
+        if (product.getImageUrl() != null && !product.getImageUrl().isBlank()) {
+            gallery.add(product.getImageUrl().trim());
+        }
+        if (product.getGalleryUrls() != null && !product.getGalleryUrls().isBlank()) {
+            Arrays.stream(product.getGalleryUrls().split("[\\n,|]+"))
+                    .map(String::trim)
+                    .filter(s -> !s.isBlank())
+                    .forEach(gallery::add);
+        }
         return ProductDto.builder()
                 .id(product.getId())
                 .sellerId(product.getSeller().getId())
@@ -46,6 +66,11 @@ public class ProductDto {
                 .pickupLongitude(product.getPickupLocation() != null ? product.getPickupLocation().getX() : null)
                 .pickupAddress(product.getPickupAddress())
                 .isAvailable(product.getIsAvailable())
+                .stockQuantity(product.getStockQuantity() != null ? product.getStockQuantity() : 25)
+                .imageUrl(product.getImageUrl())
+                .galleryUrls(new ArrayList<>(gallery))
+                .averageRating(product.getAverageRating() != null ? product.getAverageRating() : BigDecimal.ZERO)
+                .reviewCount(product.getReviewCount() != null ? product.getReviewCount() : 0)
                 .createdAt(product.getCreatedAt())
                 .build();
     }

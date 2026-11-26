@@ -31,4 +31,8 @@ public class CreateOrderRequest {
     @NotNull(message = "Delivery fee is required")
     @DecimalMin(value = "10.00", message = "Minimum delivery fee is ₹10.00")
     private BigDecimal deliveryFee;
+
+    @jakarta.validation.constraints.Min(value = 1, message = "Quantity must be at least 1")
+    @Builder.Default
+    private Integer quantity = 1;
 }

@@ -70,6 +70,23 @@ public class Order {
     @Column(name = "delivery_photo_url")
     private String deliveryPhotoUrl;
 
+    @Column(nullable = false)
+    @Builder.Default
+    private Integer quantity = 1;
+
+    @Column(name = "order_group_id", length = 64)
+    private String orderGroupId;
+
+    @Column(name = "cancellation_reason", length = 500)
+    private String cancellationReason;
+
+    @Column(name = "refund_requested", nullable = false)
+    @Builder.Default
+    private Boolean refundRequested = false;
+
+    @Column(name = "refund_reason", length = 500)
+    private String refundReason;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -82,6 +99,12 @@ public class Order {
         updatedAt = Instant.now();
         if (status == null) {
             status = OrderStatus.CREATED;
+        }
+        if (quantity == null || quantity < 1) {
+            quantity = 1;
+        }
+        if (refundRequested == null) {
+            refundRequested = false;
         }
     }
 

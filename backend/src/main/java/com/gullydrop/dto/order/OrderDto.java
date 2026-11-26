@@ -39,6 +39,11 @@ public class OrderDto {
     private OrderStatus status;
     private String pickupPhotoUrl;
     private String deliveryPhotoUrl;
+    private Integer quantity;
+    private String orderGroupId;
+    private String cancellationReason;
+    private Boolean refundRequested;
+    private String refundReason;
     private Instant createdAt;
     private Instant updatedAt;
 
@@ -70,6 +75,11 @@ public class OrderDto {
                 .status(order.getStatus())
                 .pickupPhotoUrl(order.getPickupPhotoUrl())
                 .deliveryPhotoUrl(order.getDeliveryPhotoUrl())
+                .quantity(order.getQuantity() != null ? order.getQuantity() : 1)
+                .orderGroupId(order.getOrderGroupId())
+                .cancellationReason(order.getCancellationReason())
+                .refundRequested(Boolean.TRUE.equals(order.getRefundRequested()))
+                .refundReason(order.getRefundReason())
                 .createdAt(order.getCreatedAt())
                 .updatedAt(order.getUpdatedAt())
                 .build();

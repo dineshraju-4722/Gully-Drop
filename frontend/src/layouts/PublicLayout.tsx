@@ -41,6 +41,9 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-7" aria-label="Main navigation">
+            <NavLink to="/marketplace" className={navLinkClass}>
+              Marketplace
+            </NavLink>
             <NavLink to="/how-it-works" className={navLinkClass}>
               How It Works
             </NavLink>
@@ -147,6 +150,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
         {mobileOpen && (
           <div className="lg:hidden border-t border-[#E2E8E4] bg-white px-4 py-4 space-y-2">
             <div className="grid grid-cols-2 gap-2 pb-3 border-b border-[#E2E8E4]">
+              <Link to="/marketplace" onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-50">Marketplace</Link>
               <Link to="/how-it-works" onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-50">How It Works</Link>
               <Link to="/estimator" onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-50">Fee Estimator</Link>
               <Link to="/buyers" onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-50">For Buyers</Link>

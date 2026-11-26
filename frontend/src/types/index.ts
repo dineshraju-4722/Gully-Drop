@@ -40,9 +40,13 @@ export interface WalletLedgerDto {
   createdAt: string;
 }
 
+export type ReviewType = 'PRODUCT' | 'SELLER' | 'DELIVERY';
+export type TicketStatus = 'OPEN' | 'IN_REVIEW' | 'RESOLVED' | 'CLOSED';
+
 export interface ProductDto {
   id: number;
   sellerId: number;
+  sellerName?: string;
   title: string;
   description: string;
   price: number;
@@ -53,7 +57,27 @@ export interface ProductDto {
   pickupLongitude: number;
   pickupAddress: string;
   isAvailable: boolean;
+  stockQuantity?: number;
+  imageUrl?: string;
+  galleryUrls?: string[];
+  averageRating?: number;
+  reviewCount?: number;
   createdAt: string;
+}
+
+export interface StorefrontDto {
+  sellerId: number;
+  sellerName: string;
+  kycStatus: KycStatus;
+  trustScore: number;
+  completedTripsCount: number;
+  productCount: number;
+  averageSellerRating: number;
+  sellerReviewCount: number;
+  pickupAddress?: string;
+  pickupLatitude?: number;
+  pickupLongitude?: number;
+  products: ProductDto[];
 }
 
 export interface OrderDto {
@@ -80,6 +104,11 @@ export interface OrderDto {
   status: OrderStatus;
   pickupPhotoUrl?: string;
   deliveryPhotoUrl?: string;
+  quantity?: number;
+  orderGroupId?: string;
+  cancellationReason?: string;
+  refundRequested?: boolean;
+  refundReason?: string;
   createdAt: string;
   updatedAt?: string;
 }
@@ -143,4 +172,140 @@ export interface OtpDisplayResponse {
   orderId: number;
   otp: string;
   description: string;
+}
+
+export interface CartItemDto {
+  id: number;
+  productId: number;
+  title: string;
+  category: string;
+  packageTier: PackageTier;
+  sellerId: number;
+  sellerName: string;
+  pickupAddress: string;
+  pickupLatitude?: number;
+  pickupLongitude?: number;
+  unitPrice: number;
+  quantity: number;
+  lineTotal: number;
+  stockQuantity?: number;
+  isAvailable: boolean;
+  imageUrl?: string;
+}
+
+export interface CartSellerGroupDto {
+  sellerId: number;
+  sellerName: string;
+  pickupAddress: string;
+  pickupLatitude?: number;
+  pickupLongitude?: number;
+  items: CartItemDto[];
+  subtotal: number;
+  suggestedDeliveryFee: number;
+  estimatedTransitMinutes?: number | null;
+  routingSource?: string;
+  requiredTier: PackageTier;
+}
+
+export interface CartSummaryDto {
+  items: CartItemDto[];
+  sellerGroups: CartSellerGroupDto[];
+  totalItemCount: number;
+  totalItemAmount: number;
+  warnings: string[];
+}
+
+export interface CheckoutPreviewDto {
+  dropAddress: string;
+  dropLatitude: number;
+  dropLongitude: number;
+  sellerGroups: CartSellerGroupDto[];
+  totalItemAmount: number;
+  totalDeliveryFee: number;
+  grandTotal: number;
+  walletAvailableBalance: number;
+  sufficientBalance: boolean;
+  canCheckout: boolean;
+  warnings: string[];
+}
+
+export interface CheckoutResultDto {
+  orderGroupId: string;
+  orders: OrderDto[];
+  totalItemAmount: number;
+  totalDeliveryFee: number;
+  totalPaid: number;
+  remainingWalletBalance: number;
+}
+
+export interface WishlistItemDto {
+  id: number;
+  product: ProductDto;
+  isFavourite: boolean;
+  createdAt: string;
+}
+
+export interface SavedAddressDto {
+  id: number;
+  label: string;
+  recipientName: string;
+  phone: string;
+  addressLine: string;
+  landmark?: string;
+  latitude: number;
+  longitude: number;
+  isDefault: boolean;
+  updatedAt?: string;
+}
+
+export interface ReviewDto {
+  id: number;
+  orderId: number;
+  reviewerId: number;
+  reviewerName: string;
+  reviewType: ReviewType;
+  productId?: number;
+  productTitle?: string;
+  targetUserId?: number;
+  targetUserName?: string;
+  rating: number;
+  comment?: string;
+  createdAt: string;
+}
+
+export interface OrderReceiptDto {
+  receiptNumber: string;
+  orderId: number;
+  orderGroupId?: string;
+  status: OrderStatus;
+  buyerName: string;
+  sellerName: string;
+  commuterName: string;
+  productTitle: string;
+  quantity: number;
+  itemAmount: number;
+  deliveryFee: number;
+  totalAmount: number;
+  pickupAddress: string;
+  dropAddress: string;
+  createdAt: string;
+  updatedAt: string;
+  cancellationReason?: string;
+  refundRequested: boolean;
+  refundReason?: string;
+  ledgerEntries: WalletLedgerDto[];
+}
+
+export interface SupportTicketDto {
+  id: number;
+  userId: number;
+  userName: string;
+  orderId?: number;
+  category: string;
+  subject: string;
+  description: string;
+  status: TicketStatus;
+  resolutionNote?: string;
+  createdAt: string;
+  updatedAt: string;
 }

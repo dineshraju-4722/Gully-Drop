@@ -56,11 +56,20 @@ export const CoveragePage: React.FC = () => {
   useEffect(() => {
     let mounted = true;
     apiClient
-      .get<CoverageZone[]>('/api/public/coverage')
+      .get<any[]>('/api/public/coverage')
       .then((res) => {
         if (mounted && Array.isArray(res.data) && res.data.length > 0) {
-          setZones(res.data);
-          setSelectedId(res.data[0].id);
+          const normalized: CoverageZone[] = res.data.map((z) => ({
+            ...z,
+            neighborhoods: Array.isArray(z.neighborhoods)
+              ? z.neighborhoods
+              : typeof z.neighborhoods === 'string'
+                ? z.neighborhoods.split(',').map((s: string) => s.trim()).filter(Boolean)
+                : [],
+            demoZone: Boolean(z.demoZone),
+          }));
+          setZones(normalized);
+          setSelectedId(normalized[0].id);
           setLoadedLive(true);
         }
       })

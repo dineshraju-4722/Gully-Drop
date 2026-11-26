@@ -43,4 +43,11 @@ public class CreateProductRequest {
 
     @NotBlank(message = "Pickup address is required")
     private String pickupAddress;
+
+    @Builder.Default
+    private Integer stockQuantity = 25;
+
+    private String imageUrl;
+
+    private java.util.List<String> galleryUrls;
 }

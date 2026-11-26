@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useWallet } from '../context/WalletContext';
+import { useCart } from '../context/CartContext';
 import { Role } from '../types';
 import { apiClient } from '../api/client';
 import {
@@ -10,11 +11,13 @@ import {
   ShieldAlert,
   LogOut,
   Plus,
-  RefreshCw,
   ShoppingBag,
   Store,
   Navigation,
   User as UserIcon,
+  ShoppingCart,
+  Heart,
+  Package,
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -25,6 +28,7 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ onOpenWallet, onOpenKyc }) => {
   const { user, activeRole, switchRole, logout, refreshUser } = useAuth();
   const { wallet } = useWallet();
+  const { itemCount } = useCart();
   const [addingRole, setAddingRole] = useState(false);
 
   const availableRoles: Role[] = ['BUYER', 'SELLER', 'COMMUTER'];
@@ -126,10 +130,43 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenWallet, onOpenKyc }) => {
           </div>
         )}
 
-        {/* Right action pills: KYC, Wallet, User & Logout */}
-        <div className="flex items-center gap-2.5">
+        {/* Right action pills: Quick Buyer Links, KYC, Wallet, User & Logout */}
+        <div className="flex items-center gap-2">
           {user && (
             <>
+              <Link
+                to="/marketplace"
+                className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                title="Browse Marketplace"
+              >
+                <ShoppingBag className="w-3.5 h-3.5 text-emerald-700" />
+                <span className="hidden xl:inline">Shop</span>
+              </Link>
+              <Link
+                to="/wishlist"
+                className="hidden md:inline-flex items-center p-1.5 rounded-xl text-slate-600 hover:text-rose-600 hover:bg-rose-50"
+                title="Wishlist"
+                aria-label="Wishlist"
+              >
+                <Heart className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/orders"
+                className="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                title="My Orders"
+              >
+                <Package className="w-3.5 h-3.5 text-emerald-700" />
+                <span className="hidden xl:inline">Orders</span>
+              </Link>
+              <Link
+                to="/cart"
+                className="relative inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100"
+                title="Shopping Cart"
+              >
+                <ShoppingCart className="w-3.5 h-3.5" />
+                <span className="font-mono tabular-nums">{itemCount}</span>
+              </Link>
+
               {/* KYC status pill */}
               <button
                 onClick={onOpenKyc}

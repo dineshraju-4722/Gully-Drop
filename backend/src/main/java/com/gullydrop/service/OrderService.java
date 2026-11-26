@@ -1,10 +1,13 @@
 package com.gullydrop.service;
 
+import com.gullydrop.dto.buyer.OrderReceiptDto;
 import com.gullydrop.dto.order.CreateOrderRequest;
 import com.gullydrop.dto.order.OrderDto;
+import com.gullydrop.dto.wallet.WalletLedgerDto;
 import com.gullydrop.entity.CommuterTrip;
 import com.gullydrop.entity.Order;
 import com.gullydrop.entity.Product;
+import com.gullydrop.entity.SupportTicket;
 import com.gullydrop.entity.User;
 import com.gullydrop.enums.OrderStatus;
 import com.gullydrop.enums.Role;
@@ -14,14 +17,19 @@ import com.gullydrop.exception.UnauthorizedException;
 import com.gullydrop.repository.CommuterTripRepository;
 import com.gullydrop.repository.OrderRepository;
 import com.gullydrop.repository.ProductRepository;
+import com.gullydrop.repository.SupportTicketRepository;
 import com.gullydrop.repository.UserRepository;
+import com.gullydrop.repository.WalletLedgerRepository;
 import com.gullydrop.spatial.GeometryUtils;
 import org.locationtech.jts.geom.Point;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.security.SecureRandom;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -37,8 +45,11 @@ public class OrderService {
     private final UserService userService;
     private final DeliveryService deliveryService;
     private final PasswordEncoder passwordEncoder;
+    private final WalletLedgerRepository walletLedgerRepository;
+    private final SupportTicketRepository supportTicketRepository;
     private final SecureRandom secureRandom = new SecureRandom();
 
+    @Autowired
     public OrderService(OrderRepository orderRepository,
                         ProductRepository productRepository,
                         UserRepository userRepository,
@@ -46,7 +57,9 @@ public class OrderService {
                         EscrowService escrowService,
                         UserService userService,
                         @Lazy DeliveryService deliveryService,
-                        PasswordEncoder passwordEncoder) {
+                        PasswordEncoder passwordEncoder,
+                        WalletLedgerRepository walletLedgerRepository,
+                        SupportTicketRepository supportTicketRepository) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.userRepository = userRepository;
@@ -55,6 +68,8 @@ public class OrderService {
         this.userService = userService;
         this.deliveryService = deliveryService;
         this.passwordEncoder = passwordEncoder;
+        this.walletLedgerRepository = walletLedgerRepository;
+        this.supportTicketRepository = supportTicketRepository;
     }
 
     @Transactional
@@ -65,12 +80,25 @@ public class OrderService {
         Product product = productRepository.findById(request.getProductId())
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found: " + request.getProductId()));
 
-        if (!product.getIsAvailable()) {
+        if (!Boolean.TRUE.equals(product.getIsAvailable())) {
             throw new BadRequestException("Product is currently unavailable: " + product.getTitle());
         }
 
         if (product.getSeller().getId().equals(buyerId)) {
             throw new BadRequestException("You cannot buy your own product");
+        }
+
+        int qty = (request.getQuantity() != null && request.getQuantity() > 0) ? request.getQuantity() : 1;
+        if (product.getStockQuantity() != null) {
+            if (product.getStockQuantity() < qty) {
+                throw new BadRequestException("Only " + product.getStockQuantity() + " unit(s) available for " + product.getTitle());
+            }
+            int remaining = product.getStockQuantity() - qty;
+            product.setStockQuantity(remaining);
+            if (remaining <= 0) {
+                product.setIsAvailable(false);
+            }
+            productRepository.save(product);
         }
 
         Point dropLocation = GeometryUtils.createPoint(request.getDropLongitude(), request.getDropLatitude());
@@ -79,13 +107,18 @@ public class OrderService {
         String rawPickupOtp = generateOtp();
         String rawDeliveryOtp = generateOtp();
 
+        BigDecimal itemAmount = product.getPrice()
+                .multiply(BigDecimal.valueOf(qty))
+                .setScale(2, RoundingMode.HALF_UP);
+
         Order order = Order.builder()
                 .buyer(buyer)
                 .seller(product.getSeller())
                 .product(product)
+                .quantity(qty)
                 .dropLocation(dropLocation)
                 .dropAddress(request.getDropAddress().trim())
-                .itemAmount(product.getPrice())
+                .itemAmount(itemAmount)
                 .deliveryFee(request.getDeliveryFee())
                 .status(OrderStatus.CREATED)
                 .pickupOtpHash(passwordEncoder.encode(rawPickupOtp))
@@ -154,6 +187,11 @@ public class OrderService {
 
     @Transactional
     public OrderDto cancelOrder(Long userId, Long orderId) {
+        return cancelOrder(userId, orderId, null);
+    }
+
+    @Transactional
+    public OrderDto cancelOrder(Long userId, Long orderId, String reason) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + orderId));
 
@@ -164,7 +202,91 @@ public class OrderService {
         }
 
         escrowService.refundOrderPayment(orderId);
+
+        // Restore reserved stock quantity on cancellation
+        Product product = order.getProduct();
+        if (product != null && product.getStockQuantity() != null) {
+            int qty = order.getQuantity() != null ? order.getQuantity() : 1;
+            product.setStockQuantity(product.getStockQuantity() + qty);
+            product.setIsAvailable(true);
+            productRepository.save(product);
+        }
+
+        if (reason != null && !reason.isBlank()) {
+            order.setCancellationReason(reason.trim());
+            order = orderRepository.save(order);
+        }
+
         return OrderDto.fromEntity(order);
+    }
+
+    @Transactional
+    public OrderDto requestRefund(Long userId, Long orderId, String reason) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + orderId));
+
+        if (!order.getBuyer().getId().equals(userId)) {
+            throw new UnauthorizedException("Only the buyer of order #" + orderId + " may request a refund.");
+        }
+        if (order.getStatus() == OrderStatus.CREATED || order.getStatus() == OrderStatus.MATCHED) {
+            throw new BadRequestException("Order #" + orderId + " has not been picked up yet; cancel directly to unlock escrow immediately.");
+        }
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            throw new BadRequestException("Order #" + orderId + " is already cancelled and refunded.");
+        }
+        if (Boolean.TRUE.equals(order.getRefundRequested())) {
+            throw new BadRequestException("A refund request is already filed for order #" + orderId);
+        }
+
+        order.setRefundRequested(true);
+        order.setRefundReason(reason.trim());
+        order = orderRepository.save(order);
+
+        if (supportTicketRepository != null) {
+            supportTicketRepository.save(SupportTicket.builder()
+                    .user(order.getBuyer())
+                    .order(order)
+                    .category("REFUND_REQUEST")
+                    .subject("Refund request for Order #" + orderId)
+                    .description(reason.trim())
+                    .build());
+        }
+
+        return OrderDto.fromEntity(order);
+    }
+
+    @Transactional(readOnly = true)
+    public OrderReceiptDto getOrderReceipt(Long userId, Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + orderId));
+        validateParticipant(userId, order);
+
+        List<WalletLedgerDto> entries = walletLedgerRepository != null
+                ? walletLedgerRepository.findByOrderId(orderId).stream().map(WalletLedgerDto::fromEntity).toList()
+                : List.of();
+
+        return OrderReceiptDto.builder()
+                .receiptNumber(String.format("GD-REC-%06d", order.getId()))
+                .orderId(order.getId())
+                .orderGroupId(order.getOrderGroupId())
+                .status(order.getStatus())
+                .buyerName(order.getBuyer().getFullName())
+                .sellerName(order.getSeller().getFullName())
+                .commuterName(order.getCommuter() != null ? order.getCommuter().getFullName() : "Pending Assignment")
+                .productTitle(order.getProduct().getTitle())
+                .quantity(order.getQuantity() != null ? order.getQuantity() : 1)
+                .itemAmount(order.getItemAmount())
+                .deliveryFee(order.getDeliveryFee())
+                .totalAmount(order.getItemAmount().add(order.getDeliveryFee()))
+                .pickupAddress(order.getProduct().getPickupAddress())
+                .dropAddress(order.getDropAddress())
+                .createdAt(order.getCreatedAt())
+                .updatedAt(order.getUpdatedAt())
+                .cancellationReason(order.getCancellationReason())
+                .refundRequested(Boolean.TRUE.equals(order.getRefundRequested()))
+                .refundReason(order.getRefundReason())
+                .ledgerEntries(entries)
+                .build();
     }
 
     @Transactional(readOnly = true)

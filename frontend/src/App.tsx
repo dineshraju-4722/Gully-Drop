@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { WalletProvider } from './context/WalletContext';
+import { CartProvider } from './context/CartContext';
 import { useAuth } from './hooks/useAuth';
 import { HomePage } from './pages/public/HomePage';
 import { HowItWorksPage } from './pages/public/HowItWorksPage';
@@ -20,6 +21,15 @@ import { TermsPage } from './pages/public/TermsPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { BuyerDashboard } from './pages/BuyerDashboard';
+import { MarketplacePage } from './pages/buyer/MarketplacePage';
+import { ProductDetailsPage } from './pages/buyer/ProductDetailsPage';
+import { SellerStorefrontPage } from './pages/buyer/SellerStorefrontPage';
+import { CartPage } from './pages/buyer/CartPage';
+import { WishlistPage } from './pages/buyer/WishlistPage';
+import { SavedAddressesPage } from './pages/buyer/SavedAddressesPage';
+import { CheckoutPage } from './pages/buyer/CheckoutPage';
+import { OrdersHistoryPage } from './pages/buyer/OrdersHistoryPage';
+import { OrderDetailsPage } from './pages/buyer/OrderDetailsPage';
 import { SellerDashboard } from './pages/SellerDashboard';
 import { CommuterDashboard } from './pages/CommuterDashboard';
 import { OrderTrackingPage } from './pages/OrderTrackingPage';
@@ -44,8 +54,9 @@ export const App: React.FC = () => {
     <ErrorBoundary>
       <AuthProvider>
         <WalletProvider>
-          <BrowserRouter>
-            <Routes>
+          <CartProvider>
+            <BrowserRouter>
+              <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/how-it-works" element={<HowItWorksPage />} />
               <Route path="/buyers" element={<BuyersIntroPage />} />
@@ -60,6 +71,16 @@ export const App: React.FC = () => {
               <Route path="/trust-safety" element={<TrustSafetyPage />} />
               <Route path="/privacy" element={<PrivacyPolicyPage />} />
               <Route path="/terms" element={<TermsPage />} />
+              <Route path="/marketplace" element={<MarketplacePage />} />
+              <Route path="/categories/:category" element={<MarketplacePage />} />
+              <Route path="/products/:id" element={<ProductDetailsPage />} />
+              <Route path="/stores/:sellerId" element={<SellerStorefrontPage />} />
+              <Route path="/cart" element={<ProtectedRoute><CartPage /></ProtectedRoute>} />
+              <Route path="/wishlist" element={<ProtectedRoute><WishlistPage /></ProtectedRoute>} />
+              <Route path="/addresses" element={<ProtectedRoute><SavedAddressesPage /></ProtectedRoute>} />
+              <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
+              <Route path="/orders" element={<ProtectedRoute><OrdersHistoryPage /></ProtectedRoute>} />
+              <Route path="/orders/:orderId" element={<ProtectedRoute><OrderDetailsPage /></ProtectedRoute>} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route
@@ -83,6 +104,7 @@ export const App: React.FC = () => {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </BrowserRouter>
+          </CartProvider>
         </WalletProvider>
       </AuthProvider>
     </ErrorBoundary>

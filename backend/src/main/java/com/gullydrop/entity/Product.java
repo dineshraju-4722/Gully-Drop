@@ -55,6 +55,24 @@ public class Product {
     @Builder.Default
     private Boolean isAvailable = true;
 
+    @Column(name = "stock_quantity", nullable = false)
+    @Builder.Default
+    private Integer stockQuantity = 25;
+
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
+
+    @Column(name = "gallery_urls", columnDefinition = "TEXT")
+    private String galleryUrls;
+
+    @Column(name = "average_rating", nullable = false, precision = 3, scale = 2)
+    @Builder.Default
+    private BigDecimal averageRating = BigDecimal.ZERO.setScale(2);
+
+    @Column(name = "review_count", nullable = false)
+    @Builder.Default
+    private Integer reviewCount = 0;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -70,6 +88,15 @@ public class Product {
         }
         if (maxTransitMinutes == null) {
             maxTransitMinutes = 60;
+        }
+        if (stockQuantity == null) {
+            stockQuantity = 25;
+        }
+        if (averageRating == null) {
+            averageRating = BigDecimal.ZERO;
+        }
+        if (reviewCount == null) {
+            reviewCount = 0;
         }
     }
 
