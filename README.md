@@ -17,7 +17,7 @@
 - **Detour Tolerance Engine:** Integrates with OSRM (Open Source Routing Machine) to calculate true driving travel minutes and reject trips that exceed the commuter's configured detour tolerance.
 - **Atomic Escrow Ledger:** Append-only ledger with `@Version` optimistic locking guarantees zero balance discrepancies, automatic escrow hold on purchase, and instant settlement to seller and commuter upon verified delivery.
 - **Dual-OTP Cryptographic Handoff:** Independent BCrypt-hashed pickup and delivery OTPs verify each physical custody transfer, backed by photographic evidence stored on disk.
-- **Real-Time GPS Tracking & Chat:** STOMP WebSocket over SockJS broadcasts live commuter coordinates and order-scoped messages with automatic phone number masking for privacy.
+- **Real-Time GPS Tracking & Chat:** STOMP WebSocket (native WebSocket `/ws` with SockJS fallback) broadcasts live commuter coordinates and order-scoped messages with automatic phone number masking for privacy.
 - **Trust & KYC Governance:** Dynamic trust scoring, badge tiers (Starter, Silver, Gold, Platinum), and automated restrictions (e.g. ₹500 cap for commuters with fewer than 5 completed trips).
 
 ---
@@ -110,32 +110,34 @@ The platform includes pre-configured personas for end-to-end evaluation:
 ## End-to-End Walkthrough Demonstration
 
 1. **Top-Up Wallet (Buyer):**
-   - Log in as `buyer@gullydrop.com`.
-   - Click the Wallet pill in the navbar and click **+ ₹1000** demo top-up.
+   - Log in with the demo Buyer account (`buyer@gullydrop.com`).
+   - Open the Wallet dialog in the navbar and add demo balance (`+₹1000`).
 2. **List Inventory (Seller):**
-   - Switch active persona to **SELLER** in the navbar (or log in as `seller@gullydrop.com`).
-   - Click **List New Product** and publish an item (e.g., "Fresh Sourdough Bread", ₹250, Backpack tier, MG Road).
+   - Switch active persona to **Seller** (or log in as `seller@gullydrop.com`).
+   - Publish a local product with pickup address and package tier.
 3. **Place Escrow Order (Buyer):**
-   - Switch to **BUYER** persona.
-   - Click **Order Now** on the listed product. Confirm drop address. Total ₹290 (₹250 item + ₹40 bounty) is locked in escrow.
+   - Switch to **Buyer** persona.
+   - Select a product, choose or enter a drop address, and confirm escrow lock (`itemPrice + deliveryFee`).
 4. **Publish Commute Corridor (Commuter):**
-   - Switch to **COMMUTER** persona.
-   - Click **Publish New Commute** (e.g., MG Road to Koramangala).
-   - Click **KYC Status** in navbar -> Click **Instant Demo Verification (1-Click)** to unlock order acceptance.
+   - Switch to **Commuter** persona.
+   - Publish a commute route (origin, destination, detour tolerance, vehicle tier).
+   - Ensure identity KYC status is `VERIFIED` (demo accounts are pre-verified; new accounts can use demo verification in non-production environments).
 5. **Corridor Match & Acceptance:**
-   - The PostGIS matching engine lists the waiting order inside the commuter's 3,000m corridor with calculated detour.
-   - Commuter clicks **Accept Delivery**.
+   - The PostGIS spatial engine matches open orders within the 3,000m route corridor whose OSRM detour fits the configured tolerance.
+   - Commuter accepts the matched delivery.
 6. **Pickup Handoff:**
-   - Seller opens incoming order and clicks **Reveal Pickup OTP**.
-   - Commuter enters the 6-digit Pickup OTP and optional package photo -> Order transitions to `PICKED_UP`.
+   - Seller opens incoming order and retrieves the 6-digit Pickup OTP.
+   - Commuter submits the 6-digit Pickup OTP along with package photo evidence to transition the order to `IN_TRANSIT`.
 7. **Live GPS Tracking & Chat:**
-   - Click **Live Track & Chat**.
-   - Click **Simulate Commuter GPS** to watch the commuter marker move in real-time on the Leaflet map.
-   - Send private chat messages (phone numbers are automatically masked for privacy).
+   - Open the order tracking page (`/tracking/:orderId`) to view live Leaflet map tracking and send masked order-scoped messages.
+   - Simulated GPS movement controls are available in demo mode for testing.
 8. **Delivery Completion & Escrow Payout:**
-   - Buyer clicks **Reveal Delivery OTP** on their dashboard.
-   - Commuter enters the Delivery OTP -> Order transitions to `DELIVERED`.
-   - **Wallet Settlement:** Seller receives ₹250 payout, commuter receives ₹40 delivery bounty, and commuter trust score increases!
+   - Buyer opens the order and reveals the 6-digit Delivery OTP.
+   - Commuter submits the 6-digit Delivery OTP and delivery photo proof -> Order transitions to `DELIVERED` -> Escrow automatically settles to `COMPLETED`, crediting seller and commuter wallets and increasing commuter trust score.
+
+---
+
+> **Note:** Active development of **GullyDrop 2.0** is tracked in [UPGRADE_PLAN.md](./UPGRADE_PLAN.md) and [IMPLEMENTATION_PROGRESS.md](./IMPLEMENTATION_PROGRESS.md). Simulated wallet top-ups, instant demo KYC verification, and GPS movement simulation are intended exclusively for local/demo evaluation.
 
 ---
 
@@ -192,7 +194,8 @@ GullyDrop/
 │       ├── services/                # STOMP WebSocket client
 │       └── types/                   # TypeScript interfaces
 ├── docker-compose.yml               # PostGIS 16 & Redis 7 stack
-├── IMPLEMENTATION_PROGRESS.md       # Audit trail of all 24 topics
+├── UPGRADE_PLAN.md                  # GullyDrop 2.0 audit & architecture roadmap
+├── IMPLEMENTATION_PROGRESS.md       # Complete implementation & commit audit trail
 └── README.md
 ```
 

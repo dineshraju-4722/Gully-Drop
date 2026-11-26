@@ -1,5 +1,7 @@
 # GullyDrop — Implementation Progress
 
+## Phase 1–5 History (Baseline Platform)
+
 | Phase | Topic | Description | Status | Commit | Verification |
 |-------|-------|-------------|--------|--------|--------------|
 | 1 | 1.1 | Gradle Backend Setup | Completed | `7922bf2` | `.\gradlew.bat test` (Passed) |
@@ -33,4 +35,12 @@
 | Design | 5.1 | Impeccable Context Init | Completed | `9e14a61` | `PRODUCT.md` & `.impeccable/config.json` initialized with code-first workflow |
 | Fix | 5.2 | GPS Telemetry Mapping Fix | Completed | `7f05ae0` | Aligned `/api/tracking/gps` endpoint, resolved payload `orderId`/`commuterId` mapping, and added `NoResourceFoundException` handling |
 | Fix | 5.3 | WebSocket & Telemetry Null Safety | Completed | `59ab019` | Queue-based STOMP lifecycle, safe unwrap for null ApiResponse data, and guarded toFixed coordinate rendering |
-| Design | 5.4 | Humanize Experience & UX Copy | Completed | `ffb8b2f` | Grounded neighborhood voice, city commute presets, quick address pickers, and escrow explainers |
+| Design | 5.4 | Humanize Experience & UX Copy | Completed | `736dc9c` | Grounded neighborhood voice, city commute presets, quick address pickers, and escrow explainers |
+
+---
+
+## Phase 6–18 Upgrade Log (GullyDrop 2.0)
+
+| Phase | Topic | Description | Status | Files Modified / Created | Verification & Results | Commit | Blocker / Next |
+|-------|-------|-------------|--------|--------------------------|----------------------|--------|----------------|
+| 6 | 6.1 | Product Audit & Upgrade Plan | In Progress | `UPGRADE_PLAN.md`, `README.md`, `IMPLEMENTATION_PROGRESS.md`, `.gitignore`, removed unused template assets | Static audit complete; committing audit docs | Pending | Next: Topic 6.2 |

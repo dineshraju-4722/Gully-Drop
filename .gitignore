@@ -10,15 +10,25 @@ build/
 *.log
 .idea/
 *.iml
-.vscode/
+*.vscode/
 .classpath
 .project
 .settings/
+bin/
+backend/bin/
 
 # Node / Frontend
 node_modules/
 dist/
 .vite/
+frontend/playwright-report/
+frontend/test-results/
+
+# Impeccable ephemeral runtime artifacts
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/config.local.json
 
 # Environment & Local secrets
 .env
