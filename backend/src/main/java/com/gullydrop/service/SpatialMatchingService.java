@@ -13,6 +13,7 @@ import com.gullydrop.enums.Role;
 import com.gullydrop.enums.TripStatus;
 import com.gullydrop.exception.BadRequestException;
 import com.gullydrop.exception.ResourceNotFoundException;
+import com.gullydrop.exception.UnauthorizedException;
 import com.gullydrop.repository.CommuterTripRepository;
 import com.gullydrop.repository.OrderRepository;
 import com.gullydrop.repository.UserRepository;
@@ -192,5 +193,19 @@ public class SpatialMatchingService {
 
         Order updatedOrder = orderRepository.findById(orderId).orElseThrow();
         return OrderDto.fromEntity(updatedOrder);
+    }
+
+    @Transactional
+    public TripDto updateTripStatus(Long commuterId, Long tripId, TripStatus targetStatus) {
+        CommuterTrip trip = commuterTripRepository.findById(tripId)
+                .orElseThrow(() -> new ResourceNotFoundException("Trip not found: " + tripId));
+        if (!trip.getCommuter().getId().equals(commuterId)) {
+            throw new UnauthorizedException("Trip #" + tripId + " does not belong to you.");
+        }
+        if (trip.getStatus() == TripStatus.COMPLETED || trip.getStatus() == TripStatus.CANCELLED) {
+            throw new BadRequestException("Cannot modify trip in terminal state: " + trip.getStatus());
+        }
+        trip.setStatus(targetStatus);
+        return TripDto.fromEntity(commuterTripRepository.save(trip));
     }
 }

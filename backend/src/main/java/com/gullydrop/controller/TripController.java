@@ -5,6 +5,7 @@ import com.gullydrop.dto.matching.MatchedOrderDto;
 import com.gullydrop.dto.order.OrderDto;
 import com.gullydrop.dto.trip.PublishTripRequest;
 import com.gullydrop.dto.trip.TripDto;
+import com.gullydrop.enums.TripStatus;
 import com.gullydrop.security.UserPrincipal;
 import com.gullydrop.service.SpatialMatchingService;
 import jakarta.validation.Valid;
@@ -55,5 +56,15 @@ public class TripController {
             @PathVariable Long orderId) {
         OrderDto accepted = spatialMatchingService.assignOrderToTrip(principal.getId(), tripId, orderId);
         return ResponseEntity.ok(ApiResponse.success(accepted, "Order accepted and matched to commuter trip successfully"));
+    }
+
+    @PatchMapping("/{tripId}/status")
+    public ResponseEntity<ApiResponse<TripDto>> updateTripStatus(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long tripId,
+            @RequestParam TripStatus status) {
+        return ResponseEntity.ok(ApiResponse.success(
+                spatialMatchingService.updateTripStatus(principal.getId(), tripId, status),
+                "Commute trip status updated"));
     }
 }

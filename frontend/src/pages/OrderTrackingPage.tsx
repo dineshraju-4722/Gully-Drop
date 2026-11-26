@@ -31,7 +31,11 @@ export const OrderTrackingPage: React.FC = () => {
   // Live GPS tracking state
   const [commuterLocation, setCommuterLocation] = useState<GpsLocationDto | null>(null);
   const [simulatingGps, setSimulatingGps] = useState<boolean>(false);
+  const [sharingLiveGps, setSharingLiveGps] = useState<boolean>(false);
+  const [gpsError, setGpsError] = useState<string | null>(null);
   const simulationTimerRef = useRef<any>(null);
+  const geoWatchIdRef = useRef<number | null>(null);
+  const isDemoMode = import.meta.env.VITE_DEMO_MODE !== 'false';
 
   // Chat state
   const [messages, setMessages] = useState<ChatMessageDto[]>([]);
@@ -106,6 +110,9 @@ export const OrderTrackingPage: React.FC = () => {
       unsubGps();
       unsubChat();
       if (simulationTimerRef.current) clearInterval(simulationTimerRef.current);
+      if (geoWatchIdRef.current !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(geoWatchIdRef.current);
+      }
     };
   }, [orderId]);
 
@@ -175,6 +182,48 @@ export const OrderTrackingPage: React.FC = () => {
         console.warn('GPS simulation push error:', err);
       }
     }, 3000);
+  };
+
+  const toggleRealBrowserGps = () => {
+    setGpsError(null);
+    if (sharingLiveGps) {
+      if (geoWatchIdRef.current !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(geoWatchIdRef.current);
+        geoWatchIdRef.current = null;
+      }
+      setSharingLiveGps(false);
+      return;
+    }
+
+    if (!navigator.geolocation) {
+      setGpsError('Browser geolocation is unavailable in this environment.');
+      return;
+    }
+    if (!order || !user) return;
+
+    setSharingLiveGps(true);
+    geoWatchIdRef.current = navigator.geolocation.watchPosition(
+      async (pos) => {
+        try {
+          await apiClient.post('/api/tracking/gps', {
+            commuterId: user.id,
+            orderId: order.id,
+            latitude: pos.coords.latitude,
+            longitude: pos.coords.longitude,
+            speed: pos.coords.speed != null ? Math.round(pos.coords.speed * 3.6) : 0,
+            heading: pos.coords.heading ?? 0,
+            accuracy: pos.coords.accuracy ?? 10,
+          });
+        } catch {
+          setGpsError('Unable to publish geolocation update to server.');
+        }
+      },
+      (err) => {
+        setGpsError(err.message || 'Location permission denied.');
+        setSharingLiveGps(false);
+      },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+    );
   };
 
   const isCommuter = user && order && user.id === order.commuterId;
@@ -253,20 +302,44 @@ export const OrderTrackingPage: React.FC = () => {
             </button>
           )}
 
-          {/* GPS Simulation button */}
-          <button
-            onClick={toggleGpsSimulation}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 cursor-pointer ${
-              simulatingGps
-                ? 'bg-amber-500 text-white border-amber-600 animate-pulse'
-                : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
-            }`}
-          >
-            <Play className="w-3.5 h-3.5" />
-            <span>{simulatingGps ? 'Stop GPS Simulation' : 'Simulate Commuter GPS'}</span>
-          </button>
+          {/* Real Browser Geolocation (Commuter only) */}
+          {isCommuter && (
+            <button
+              onClick={toggleRealBrowserGps}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 cursor-pointer ${
+                sharingLiveGps
+                  ? 'bg-emerald-700 text-white border-emerald-800'
+                  : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
+              }`}
+            >
+              <MapPin className="w-3.5 h-3.5" />
+              <span>{sharingLiveGps ? 'Stop Browser GPS' : 'Share Live GPS'}</span>
+            </button>
+          )}
+
+          {/* Demo Simulator isolated to demo mode */}
+          {isDemoMode && (
+            <button
+              onClick={toggleGpsSimulation}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 cursor-pointer ${
+                simulatingGps
+                  ? 'bg-amber-500 text-white border-amber-600 animate-pulse'
+                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
+              }`}
+              title="Demo-only synthetic corridor telemetry generator"
+            >
+              <Play className="w-3.5 h-3.5" />
+              <span>{simulatingGps ? 'Stop Demo Sim' : 'Demo Corridor GPS Sim'}</span>
+            </button>
+          )}
         </div>
       </div>
+
+      {gpsError && (
+        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900">
+          {gpsError}
+        </div>
+      )}
 
       {/* Grid: Map on Left, Order Telemetry & Chat on Right */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
