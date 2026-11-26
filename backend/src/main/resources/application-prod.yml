@@ -1,0 +1,17 @@
+# Production Profile Hardening Overrides
+spring:
+  jpa:
+    show-sql: false
+
+jwt:
+  secret: ${JWT_SECRET}
+
+springdoc:
+  swagger-ui:
+    enabled: ${SWAGGER_UI_ENABLED:false}
+
+gullydrop:
+  demo:
+    allow-self-topup: false
+  security:
+    rate-limit-auth-per-minute: 20

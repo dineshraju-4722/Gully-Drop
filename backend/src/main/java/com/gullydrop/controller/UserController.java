@@ -7,11 +7,16 @@ import com.gullydrop.dto.user.KycSubmitRequest;
 import com.gullydrop.dto.user.TrustStatusDto;
 import com.gullydrop.dto.user.UpdateProfileRequest;
 import com.gullydrop.dto.user.UserDto;
+import com.gullydrop.enums.Role;
+import com.gullydrop.exception.UnauthorizedException;
 import com.gullydrop.security.UserPrincipal;
 import com.gullydrop.service.AccountManagementService;
 import com.gullydrop.service.TrustService;
 import com.gullydrop.service.UserService;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -23,11 +28,17 @@ public class UserController {
     private final UserService userService;
     private final TrustService trustService;
     private final AccountManagementService accountService;
+    private Environment environment;
 
     public UserController(UserService userService, TrustService trustService, AccountManagementService accountService) {
         this.userService = userService;
         this.trustService = trustService;
         this.accountService = accountService;
+    }
+
+    @Autowired(required = false)
+    public void setEnvironment(Environment environment) {
+        this.environment = environment;
     }
 
     @PostMapping({"/kyc/submit", "/kyc"})
@@ -42,6 +53,12 @@ public class UserController {
     public ResponseEntity<ApiResponse<UserDto>> verifyKycDemo(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable(required = false) Long userId) {
+        if (environment != null && environment.acceptsProfiles(Profiles.of("prod", "production"))) {
+            throw new UnauthorizedException("Demo KYC bypass is disabled in production; use Admin review queue.");
+        }
+        if (userId != null && !userId.equals(principal.getId()) && !principal.getRoles().contains(Role.ADMIN)) {
+            throw new UnauthorizedException("You can only demo-verify your own account.");
+        }
         Long targetId = (userId != null) ? userId : principal.getId();
         UserDto updated = userService.verifyKycDemo(targetId);
         return ResponseEntity.ok(ApiResponse.success(updated, "KYC verified in demo mode"));

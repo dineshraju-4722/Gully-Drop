@@ -4,6 +4,8 @@ server:
 spring:
   application:
     name: gullydrop-backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:${DB_PORT:5433}/gullydrop}
     username: ${SPRING_DATASOURCE_USERNAME:gullydrop}
@@ -16,7 +18,7 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
-        format_sql: true
+        format_sql: false
         temp:
           use_jdbc_metadata_defaults: false
     open-in-view: false
@@ -34,9 +36,31 @@ jwt:
   secret: ${JWT_SECRET:gullydrop_super_secure_jwt_secret_key_minimum_256_bits_length_required_here!}
   expiration-ms: ${JWT_EXPIRATION_MS:86400000}
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{correlationId:-none}] %logger{36} - %msg%n"
+
 gullydrop:
   storage:
     upload-dir: ${STORAGE_UPLOAD_DIR:uploads}
   routing:
     osrm-url: ${OSRM_BASE_URL:http://router.project-osrm.org}
     default-corridor-meters: 3000
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173}
+  orders:
+    expiration-hours: ${ORDER_EXPIRATION_HOURS:24}
+    expiration-check-ms: ${ORDER_EXPIRATION_CHECK_MS:300000}
+  security:
+    rate-limit-auth-per-minute: ${RATE_LIMIT_AUTH_PER_MINUTE:45}
+  demo:
+    allow-self-topup: ${ALLOW_DEMO_SELF_TOPUP:true}

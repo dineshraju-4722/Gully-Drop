@@ -1,6 +1,7 @@
 package com.gullydrop.controller;
 
 import com.gullydrop.dto.common.ApiResponse;
+import com.gullydrop.dto.common.PageResponse;
 import com.gullydrop.dto.product.CreateProductRequest;
 import com.gullydrop.dto.product.ProductDto;
 import com.gullydrop.dto.product.StorefrontDto;
@@ -57,6 +58,24 @@ public class ProductController {
         List<ProductDto> results = productService.searchProducts(
                 q, category, packageTier, minPrice, maxPrice, minRating, inStockOnly, sellerId, sort);
         return ResponseEntity.ok(ApiResponse.success(results, "Filtered products retrieved"));
+    }
+
+    @GetMapping("/paged")
+    public ResponseEntity<ApiResponse<PageResponse<ProductDto>>> getPagedProducts(
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) PackageTier packageTier,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(required = false) BigDecimal minRating,
+            @RequestParam(required = false, defaultValue = "false") Boolean inStockOnly,
+            @RequestParam(required = false) Long sellerId,
+            @RequestParam(required = false, defaultValue = "newest") String sort,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "12") int size) {
+        return ResponseEntity.ok(ApiResponse.success(
+                productService.searchProductsPaged(q, category, packageTier, minPrice, maxPrice, minRating, inStockOnly, sellerId, sort, page, size),
+                "Paginated products retrieved"));
     }
 
     @GetMapping("/autocomplete")

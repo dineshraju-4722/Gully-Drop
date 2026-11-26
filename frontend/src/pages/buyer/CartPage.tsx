@@ -1,22 +1,22 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { MainLayout } from '../../layouts/MainLayout';
 import { CatalogVisual } from '../../components/CatalogVisual';
-import { ShoppingCart, Trash2, ArrowRight, Store, AlertTriangle, ArrowLeft } from 'lucide-react';
+import { ConfirmModal } from '../../components/ConfirmModal';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { ShoppingCart, Trash2, ArrowRight, Store, AlertTriangle } from 'lucide-react';
 
 export const CartPage: React.FC = () => {
   const { cart, loading, updateQuantity, removeFromCart, clearCart } = useCart();
+  const [confirmClear, setConfirmClear] = useState(false);
 
   return (
     <MainLayout>
       <div className="space-y-6">
+        <Breadcrumbs items={[{ label: 'Marketplace', to: '/marketplace' }, { label: 'Shopping Cart' }]} />
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <Link to="/marketplace" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4A5D54] hover:text-[#0E1F17] mb-2">
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Continue Shopping</span>
-            </Link>
             <h1 className="font-display text-2xl font-bold text-[#0E1F17]">
               Shopping Cart ({cart?.totalItemCount ?? 0} items)
             </h1>
@@ -25,7 +25,7 @@ export const CartPage: React.FC = () => {
           {cart && cart.items.length > 0 && (
             <button
               type="button"
-              onClick={clearCart}
+              onClick={() => setConfirmClear(true)}
               className="px-3.5 py-2 rounded-xl border border-[#E2E8E4] text-xs font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
             >
               Clear Cart
@@ -165,6 +165,19 @@ export const CartPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={confirmClear}
+        title="Clear Shopping Cart?"
+        description="This removes all staged items across your storefront groups."
+        confirmLabel="Clear All Items"
+        destructive
+        onCancel={() => setConfirmClear(false)}
+        onConfirm={() => {
+          setConfirmClear(false);
+          clearCart();
+        }}
+      />
     </MainLayout>
   );
 };

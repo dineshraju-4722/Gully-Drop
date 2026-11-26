@@ -305,6 +305,21 @@ public class OrderService {
     }
 
     @Transactional(readOnly = true)
+    public com.gullydrop.dto.common.PageResponse<OrderDto> getBuyerOrdersPaged(Long buyerId, int page, int size) {
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(100, Math.max(1, size));
+        org.springframework.data.domain.Page<Order> pg = orderRepository.findByBuyerId(
+                buyerId,
+                org.springframework.data.domain.PageRequest.of(
+                        safePage,
+                        safeSize,
+                        org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt")));
+        return com.gullydrop.dto.common.PageResponse.fromPage(
+                pg,
+                pg.getContent().stream().map(OrderDto::fromEntity).toList());
+    }
+
+    @Transactional(readOnly = true)
     public List<OrderDto> getSellerOrders(Long sellerId) {
         return orderRepository.findBySellerId(sellerId).stream()
                 .map(OrderDto::fromEntity)

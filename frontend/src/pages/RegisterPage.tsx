@@ -41,22 +41,22 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen bg-[#FAFBF9] text-[#0E1F17] flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Brand header */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white font-black text-xl shadow-lg shadow-emerald-500/30 mb-2">
+          <Link to="/" className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-700 text-white font-display font-bold text-xl shadow-xs mb-2">
             GD
-          </div>
-          <h1 className="text-2xl font-extrabold text-white tracking-tight">Join GullyDrop</h1>
-          <p className="text-slate-300 text-xs">Shop local, support neighbors, and earn on your commute</p>
+          </Link>
+          <h1 className="font-display text-2xl font-bold text-[#0E1F17] tracking-tight">Join GullyDrop</h1>
+          <p className="text-[#4A5D54] text-xs mt-0.5">Shop local stores, sell inventory, or deliver along your commute</p>
         </div>
 
         {/* Card */}
-        <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl p-8 border border-white/20">
+        <div className="bg-white rounded-2xl shadow-xs p-8 border border-[#E2E8E4]">
           <div className="flex items-center justify-between mb-5">
-            <h2 className="text-xl font-bold text-slate-800">Sign Up</h2>
-            <Link to="/login" className="text-xs text-slate-500 hover:text-emerald-600 flex items-center gap-1 font-medium">
+            <h2 className="font-display text-xl font-bold text-[#0E1F17]">Create Account</h2>
+            <Link to="/login" className="text-xs text-[#4A5D54] hover:text-emerald-700 flex items-center gap-1 font-medium">
               <ArrowLeft className="w-3.5 h-3.5" /> Back to Login
             </Link>
           </div>

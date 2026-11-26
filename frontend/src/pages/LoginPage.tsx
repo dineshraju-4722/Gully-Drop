@@ -36,24 +36,26 @@ export const LoginPage: React.FC = () => {
     setPassword(demoPass);
   };
 
+  const showDemoControls = import.meta.env.VITE_DEMO_MODE !== 'false';
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen bg-[#FAFBF9] text-[#0E1F17] flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Brand header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white font-black text-2xl shadow-lg shadow-emerald-500/30 mb-3">
+        <div className="text-center mb-7">
+          <Link to="/" className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-700 text-white font-display font-bold text-xl shadow-xs mb-3">
             GD
-          </div>
-          <h1 className="text-3xl font-extrabold text-white tracking-tight">GullyDrop</h1>
-          <p className="text-slate-300 text-sm mt-1">Neighborhood peer-to-peer delivery on daily routes</p>
+          </Link>
+          <h1 className="font-display text-3xl font-bold text-[#0E1F17] tracking-tight">Sign in to GullyDrop</h1>
+          <p className="text-[#4A5D54] text-sm mt-1">Hyperlocal delivery matched to everyday routes</p>
         </div>
 
         {/* Card */}
-        <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl p-8 border border-white/20">
+        <div className="bg-white rounded-2xl shadow-xs p-8 border border-[#E2E8E4]">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold text-slate-800">Welcome Back</h2>
-            <span className="text-xs font-semibold px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-full border border-emerald-100">
-              Community Network
+            <h2 className="font-display text-xl font-bold text-[#0E1F17]">Welcome Back</h2>
+            <span className="font-mono text-[11px] font-semibold px-2.5 py-1 bg-emerald-50 text-emerald-800 rounded-full border border-emerald-200">
+              Verified Access
             </span>
           </div>
 
@@ -111,43 +113,48 @@ export const LoginPage: React.FC = () => {
             </button>
           </form>
 
-          {/* Quick Demo Pre-fill Buttons */}
-          <div className="mt-6 pt-5 border-t border-slate-100">
-            <div className="flex items-center gap-1 text-xs font-semibold text-slate-500 mb-2">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>Quick Demo Autofill:</span>
+          {/* Quick Demo Pre-fill Buttons (Demo Mode Only) */}
+          {showDemoControls && (
+            <div className="mt-6 pt-5 border-t border-[#E2E8E4]">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#4A5D54] mb-2">
+                <span className="inline-flex items-center gap-1">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                  <span>Recruiter Demo Quick Fill:</span>
+                </span>
+                <span className="font-mono text-[10px] text-amber-700">Demo Seed</span>
+              </div>
+              <div className="grid grid-cols-4 gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleQuickDemo('buyer@gullydrop.com', 'Password123!')}
+                  className="py-1.5 px-2 bg-[#FAFBF9] hover:bg-slate-100 border border-[#E2E8E4] text-[#0E1F17] text-xs rounded-lg transition-colors font-medium text-center cursor-pointer"
+                >
+                  Buyer
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleQuickDemo('seller@gullydrop.com', 'Password123!')}
+                  className="py-1.5 px-2 bg-[#FAFBF9] hover:bg-slate-100 border border-[#E2E8E4] text-[#0E1F17] text-xs rounded-lg transition-colors font-medium text-center cursor-pointer"
+                >
+                  Seller
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleQuickDemo('commuter@gullydrop.com', 'Password123!')}
+                  className="py-1.5 px-2 bg-[#FAFBF9] hover:bg-slate-100 border border-[#E2E8E4] text-[#0E1F17] text-xs rounded-lg transition-colors font-medium text-center cursor-pointer"
+                >
+                  Commuter
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleQuickDemo('admin@gullydrop.com', 'Password123!')}
+                  className="py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs rounded-lg transition-colors font-medium text-center cursor-pointer"
+                >
+                  Admin
+                </button>
+              </div>
             </div>
-            <div className="grid grid-cols-4 gap-2">
-              <button
-                type="button"
-                onClick={() => handleQuickDemo('buyer@gullydrop.com', 'Password123!')}
-                className="py-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg transition-colors font-medium text-center cursor-pointer"
-              >
-                Buyer
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickDemo('seller@gullydrop.com', 'Password123!')}
-                className="py-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg transition-colors font-medium text-center cursor-pointer"
-              >
-                Seller
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickDemo('commuter@gullydrop.com', 'Password123!')}
-                className="py-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg transition-colors font-medium text-center cursor-pointer"
-              >
-                Commuter
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickDemo('admin@gullydrop.com', 'Password123!')}
-                className="py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs rounded-lg transition-colors font-medium text-center cursor-pointer"
-              >
-                Admin
-              </button>
-            </div>
-          </div>
+          )}
 
           <div className="mt-6 flex items-center justify-between text-xs text-slate-500">
             <Link to="/" className="text-slate-500 hover:text-slate-800 font-medium">

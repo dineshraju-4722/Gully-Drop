@@ -5,8 +5,9 @@ import { OrderDto, OrderReceiptDto, ReviewDto, ReviewType } from '../../types';
 import { useWallet } from '../../context/WalletContext';
 import { MainLayout } from '../../layouts/MainLayout';
 import { resolveMediaUrl } from '../../components/CatalogVisual';
+import { ConfirmModal } from '../../components/ConfirmModal';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
 import {
-  ArrowLeft,
   KeyRound,
   Download,
   RotateCcw,
@@ -31,6 +32,7 @@ export const OrderDetailsPage: React.FC = () => {
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const [cancelReason, setCancelReason] = useState('');
+  const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
   const [refundReason, setRefundReason] = useState('');
   const [reviewType, setReviewType] = useState<ReviewType>('PRODUCT');
   const [rating, setRating] = useState(5);
@@ -67,8 +69,7 @@ export const OrderDetailsPage: React.FC = () => {
     }
   };
 
-  const handleCancelOrder = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const executeCancelOrder = async () => {
     if (!order) return;
     try {
       await apiClient.post(`/api/orders/${order.id}/cancel`, { reason: cancelReason });
@@ -77,6 +78,11 @@ export const OrderDetailsPage: React.FC = () => {
     } catch (err: any) {
       setMessage({ type: 'error', text: err.response?.data?.message || 'Unable to cancel order.' });
     }
+  };
+
+  const handleCancelOrder = (e: React.FormEvent) => {
+    e.preventDefault();
+    setConfirmCancelOpen(true);
   };
 
   const handleRequestRefund = async (e: React.FormEvent) => {
@@ -154,10 +160,7 @@ export const OrderDetailsPage: React.FC = () => {
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <Link to="/orders" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4A5D54] hover:text-[#0E1F17] mb-1">
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>All Orders</span>
-              </Link>
+              <Breadcrumbs items={[{ label: 'Orders', to: '/orders' }, { label: `Order #${order.id}` }]} />
               <h1 className="font-display text-2xl font-bold text-[#0E1F17]">
                 Order #{order.id} — {order.productTitle}
               </h1>
@@ -416,6 +419,18 @@ export const OrderDetailsPage: React.FC = () => {
               )}
             </div>
           </div>
+          <ConfirmModal
+            isOpen={confirmCancelOpen}
+            title={`Cancel Order #${order.id}?`}
+            description="Cancelling returns locked escrow immediately to your available wallet balance and releases reserved inventory."
+            confirmLabel="Confirm Cancellation"
+            destructive
+            onCancel={() => setConfirmCancelOpen(false)}
+            onConfirm={() => {
+              setConfirmCancelOpen(false);
+              executeCancelOrder();
+            }}
+          />
         </div>
       )}
     </MainLayout>

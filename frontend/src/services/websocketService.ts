@@ -24,6 +24,12 @@ export class WebSocketService {
       reconnectDelay: 5000,
       heartbeatIncoming: 4000,
       heartbeatOutgoing: 4000,
+      beforeConnect: () => {
+        const token = localStorage.getItem('gullydrop_token');
+        if (this.client) {
+          this.client.connectHeaders = token ? { Authorization: `Bearer ${token}` } : {};
+        }
+      },
       onConnect: () => {
         this.connected = true;
 

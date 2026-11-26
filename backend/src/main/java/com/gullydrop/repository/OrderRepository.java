@@ -4,21 +4,36 @@ import com.gullydrop.entity.CommuterTrip;
 import com.gullydrop.entity.Order;
 import com.gullydrop.entity.User;
 import com.gullydrop.enums.OrderStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.List;
 
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long> {
+    @EntityGraph(attributePaths = {"buyer", "seller", "commuter", "product", "trip"})
     List<Order> findByBuyerId(Long buyerId);
+
+    @EntityGraph(attributePaths = {"buyer", "seller", "commuter", "product", "trip"})
+    Page<Order> findByBuyerId(Long buyerId, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"buyer", "seller", "commuter", "product", "trip"})
     List<Order> findBySellerId(Long sellerId);
+
+    @EntityGraph(attributePaths = {"buyer", "seller", "commuter", "product", "trip"})
     List<Order> findByCommuterId(Long commuterId);
+
     List<Order> findByStatus(OrderStatus status);
+    List<Order> findByStatusAndCreatedAtBefore(OrderStatus status, Instant cutoff);
     boolean existsByProductId(Long productId);
+    boolean existsByPickupPhotoUrlContainingOrDeliveryPhotoUrlContaining(String pickupPart, String deliveryPart);
 
     @Query(value = """
         SELECT DISTINCT o.* FROM orders o

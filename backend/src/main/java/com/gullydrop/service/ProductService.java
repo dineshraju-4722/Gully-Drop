@@ -21,6 +21,8 @@ import com.gullydrop.repository.UserRepository;
 import com.gullydrop.spatial.GeometryUtils;
 import jakarta.persistence.criteria.Predicate;
 import org.locationtech.jts.geom.Point;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -157,6 +159,56 @@ public class ProductService {
         return productRepository.findAll(spec, springSort).stream()
                 .map(ProductDto::fromEntity)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public com.gullydrop.dto.common.PageResponse<ProductDto> searchProductsPaged(
+            String query,
+            String category,
+            PackageTier packageTier,
+            BigDecimal minPrice,
+            BigDecimal maxPrice,
+            BigDecimal minRating,
+            Boolean inStockOnly,
+            Long sellerId,
+            String sort,
+            int page,
+            int size) {
+        Specification<Product> spec = (root, criteriaQuery, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.isTrue(root.get("isAvailable")));
+            if (query != null && !query.isBlank()) {
+                String pattern = "%" + query.trim().toLowerCase() + "%";
+                predicates.add(cb.or(
+                        cb.like(cb.lower(root.get("title")), pattern),
+                        cb.like(cb.lower(root.get("description")), pattern),
+                        cb.like(cb.lower(root.get("category")), pattern),
+                        cb.like(cb.lower(root.get("pickupAddress")), pattern)
+                ));
+            }
+            if (category != null && !category.isBlank() && !"ALL".equalsIgnoreCase(category.trim())) {
+                predicates.add(cb.equal(cb.lower(root.get("category")), category.trim().toLowerCase()));
+            }
+            if (packageTier != null) predicates.add(cb.equal(root.get("packageTier"), packageTier));
+            if (minPrice != null) predicates.add(cb.greaterThanOrEqualTo(root.get("price"), minPrice));
+            if (maxPrice != null) predicates.add(cb.lessThanOrEqualTo(root.get("price"), maxPrice));
+            if (minRating != null) predicates.add(cb.greaterThanOrEqualTo(root.get("averageRating"), minRating));
+            if (Boolean.TRUE.equals(inStockOnly)) predicates.add(cb.greaterThan(root.get("stockQuantity"), 0));
+            if (sellerId != null) predicates.add(cb.equal(root.get("seller").get("id"), sellerId));
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+        Sort springSort = switch (sort != null ? sort.trim().toLowerCase() : "newest") {
+            case "price_asc" -> Sort.by(Sort.Direction.ASC, "price");
+            case "price_desc" -> Sort.by(Sort.Direction.DESC, "price");
+            case "rating_desc" -> Sort.by(Sort.Direction.DESC, "averageRating", "reviewCount");
+            default -> Sort.by(Sort.Direction.DESC, "createdAt");
+        };
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(100, Math.max(1, size));
+        Page<Product> pageResult = productRepository.findAll(spec, PageRequest.of(safePage, safeSize, springSort));
+        return com.gullydrop.dto.common.PageResponse.fromPage(
+                pageResult,
+                pageResult.getContent().stream().map(ProductDto::fromEntity).toList());
     }
 
     @Transactional(readOnly = true)
