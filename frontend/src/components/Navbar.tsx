@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useWallet } from '../context/WalletContext';
 import { useCart } from '../context/CartContext';
+import { wsService } from '../services/websocketService';
 import { Role } from '../types';
 import { apiClient } from '../api/client';
 import {
@@ -18,6 +19,7 @@ import {
   ShoppingCart,
   Heart,
   Package,
+  Bell,
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -30,6 +32,20 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenWallet, onOpenKyc }) => {
   const { wallet } = useWallet();
   const { itemCount } = useCart();
   const [addingRole, setAddingRole] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    if (!user) return;
+    apiClient
+      .get<{ unreadCount: number }>('/api/notifications/unread-count')
+      .then((res) => setUnreadCount(res.data?.unreadCount ?? 0))
+      .catch(() => {});
+
+    const unsub = wsService.subscribe(`/topic/notifications/${user.id}`, () => {
+      setUnreadCount((c) => c + 1);
+    });
+    return () => unsub();
+  }, [user?.id]);
 
   const baseRoles: Role[] = ['BUYER', 'SELLER', 'COMMUTER'];
   const availableRoles: Role[] = user?.roles.includes('ADMIN') ? [...baseRoles, 'ADMIN'] : baseRoles;
@@ -169,6 +185,19 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenWallet, onOpenKyc }) => {
                 <ShoppingCart className="w-3.5 h-3.5" />
                 <span className="font-mono tabular-nums">{itemCount}</span>
               </Link>
+              <Link
+                to="/notifications"
+                className="relative inline-flex items-center p-1.5 rounded-xl text-slate-600 hover:text-emerald-700 hover:bg-emerald-50"
+                title="Notifications"
+                aria-label="Notifications"
+              >
+                <Bell className="w-4 h-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-rose-600 text-white font-mono text-[10px] font-bold flex items-center justify-center">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </Link>
 
               {/* KYC status pill */}
               <button
@@ -205,11 +234,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenWallet, onOpenKyc }) => {
                 <span>₹{wallet?.availableBalance != null ? Number(wallet.availableBalance).toFixed(2) : '0.00'}</span>
               </button>
 
-              {/* User menu / Logout */}
+              {/* User menu / Profile / Logout */}
               <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
-                <span className="text-xs font-medium text-slate-700 hidden md:inline">
+                <Link
+                  to="/profile"
+                  className="text-xs font-semibold text-slate-700 hover:text-emerald-700 hidden md:inline"
+                  title="Profile & Settings"
+                >
                   {user.fullName.split(' ')[0]}
-                </span>
+                </Link>
                 <button
                   onClick={logout}
                   className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500 hover:text-rose-600 transition-colors cursor-pointer"

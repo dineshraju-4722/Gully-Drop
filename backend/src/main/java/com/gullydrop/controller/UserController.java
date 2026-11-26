@@ -2,10 +2,13 @@ package com.gullydrop.controller;
 
 import com.gullydrop.dto.common.ApiResponse;
 import com.gullydrop.dto.user.AddRoleRequest;
+import com.gullydrop.dto.user.ChangePasswordRequest;
 import com.gullydrop.dto.user.KycSubmitRequest;
 import com.gullydrop.dto.user.TrustStatusDto;
+import com.gullydrop.dto.user.UpdateProfileRequest;
 import com.gullydrop.dto.user.UserDto;
 import com.gullydrop.security.UserPrincipal;
+import com.gullydrop.service.AccountManagementService;
 import com.gullydrop.service.TrustService;
 import com.gullydrop.service.UserService;
 import jakarta.validation.Valid;
@@ -19,10 +22,12 @@ public class UserController {
 
     private final UserService userService;
     private final TrustService trustService;
+    private final AccountManagementService accountService;
 
-    public UserController(UserService userService, TrustService trustService) {
+    public UserController(UserService userService, TrustService trustService, AccountManagementService accountService) {
         this.userService = userService;
         this.trustService = trustService;
+        this.accountService = accountService;
     }
 
     @PostMapping({"/kyc/submit", "/kyc"})
@@ -67,6 +72,23 @@ public class UserController {
     public ResponseEntity<ApiResponse<UserDto>> getMyProfile(@AuthenticationPrincipal UserPrincipal principal) {
         UserDto user = userService.getUserProfile(principal.getId());
         return ResponseEntity.ok(ApiResponse.success(user, "User profile retrieved"));
+    }
+
+    @PutMapping({"/me", "/profile"})
+    public ResponseEntity<ApiResponse<UserDto>> updateMyProfile(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @Valid @RequestBody UpdateProfileRequest request) {
+        return ResponseEntity.ok(ApiResponse.success(
+                accountService.updateProfile(principal.getId(), request),
+                "Profile updated successfully"));
+    }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<ApiResponse<Void>> changePassword(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @Valid @RequestBody ChangePasswordRequest request) {
+        accountService.changePassword(principal.getId(), request);
+        return ResponseEntity.ok(ApiResponse.success(null, "Password changed successfully"));
     }
 
     @GetMapping("/{id}")

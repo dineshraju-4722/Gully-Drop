@@ -18,6 +18,7 @@ public class UserDto {
     private Long id;
     private String fullName;
     private String email;
+    private String phone;
     private Set<Role> roles;
     private KycStatus kycStatus;
     private String kycDocUrl;
@@ -26,6 +27,8 @@ public class UserDto {
     private Boolean isSuspended;
     private String suspensionReason;
     private String kycRejectionReason;
+    private String avatarUrl;
+    private String bio;
 
     public static UserDto fromEntity(User user) {
         if (user == null) return null;
@@ -33,6 +36,7 @@ public class UserDto {
                 .id(user.getId())
                 .fullName(user.getFullName())
                 .email(user.getEmail())
+                .phone(user.getPhone())
                 .roles(user.getRoleSet())
                 .kycStatus(user.getKycStatus())
                 .kycDocUrl(user.getKycDocUrl())
@@ -41,6 +45,8 @@ public class UserDto {
                 .isSuspended(Boolean.TRUE.equals(user.getIsSuspended()))
                 .suspensionReason(user.getSuspensionReason())
                 .kycRejectionReason(user.getKycRejectionReason())
+                .avatarUrl(user.getAvatarUrl())
+                .bio(user.getBio())
                 .build();
     }
 
@@ -53,6 +59,8 @@ public class UserDto {
                 .kycStatus(user.getKycStatus())
                 .trustScore(user.getTrustScore())
                 .completedTripsCount(user.getCompletedTripsCount())
+                .avatarUrl(user.getAvatarUrl())
+                .bio(user.getBio())
                 .build();
     }
 }

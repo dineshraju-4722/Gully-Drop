@@ -17,6 +17,9 @@ export interface UserDto {
   isSuspended?: boolean;
   suspensionReason?: string;
   kycRejectionReason?: string;
+  phone?: string;
+  avatarUrl?: string;
+  bio?: string;
 }
 
 export interface AuthResponse {
@@ -238,6 +241,22 @@ export interface PlatformSettingDto {
   settingValue: string;
   description?: string;
   updatedAt: string;
+}
+
+export interface NotificationDto {
+  id: number;
+  type: string;
+  title: string;
+  message: string;
+  linkUrl?: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface NotificationPreferenceDto {
+  orderUpdates: boolean;
+  escrowAlerts: boolean;
+  marketingUpdates: boolean;
 }
 
 export interface OrderDto {

@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { WalletProvider } from './context/WalletContext';
 import { CartProvider } from './context/CartContext';
+import { ToastProvider } from './context/ToastContext';
 import { useAuth } from './hooks/useAuth';
 import { HomePage } from './pages/public/HomePage';
 import { HowItWorksPage } from './pages/public/HowItWorksPage';
@@ -33,6 +34,10 @@ import { OrderDetailsPage } from './pages/buyer/OrderDetailsPage';
 import { SellerDashboard } from './pages/SellerDashboard';
 import { CommuterDashboard } from './pages/CommuterDashboard';
 import { AdminDashboard } from './pages/AdminDashboard';
+import { NotificationsPage } from './pages/shared/NotificationsPage';
+import { ProfileSettingsPage } from './pages/shared/ProfileSettingsPage';
+import { ForgotPasswordPage } from './pages/shared/ForgotPasswordPage';
+import { ForbiddenPage, NotFoundPage, ServerErrorPage } from './pages/shared/ErrorPages';
 import { OrderTrackingPage } from './pages/OrderTrackingPage';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { MainLayout } from './layouts/MainLayout';
@@ -55,9 +60,10 @@ export const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <WalletProvider>
-          <CartProvider>
-            <BrowserRouter>
+        <ToastProvider>
+          <WalletProvider>
+            <CartProvider>
+              <BrowserRouter>
               <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/how-it-works" element={<HowItWorksPage />} />
@@ -86,6 +92,12 @@ export const App: React.FC = () => {
               <Route path="/seller" element={<ProtectedRoute><MainLayout><SellerDashboard /></MainLayout></ProtectedRoute>} />
               <Route path="/commuter" element={<ProtectedRoute><MainLayout><CommuterDashboard /></MainLayout></ProtectedRoute>} />
               <Route path="/admin" element={<ProtectedRoute requiredRole="ADMIN"><MainLayout><AdminDashboard /></MainLayout></ProtectedRoute>} />
+              <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
+              <Route path="/profile" element={<ProtectedRoute><ProfileSettingsPage /></ProtectedRoute>} />
+              <Route path="/settings" element={<ProtectedRoute><ProfileSettingsPage /></ProtectedRoute>} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/403" element={<ForbiddenPage />} />
+              <Route path="/500" element={<ServerErrorPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route
@@ -106,11 +118,12 @@ export const App: React.FC = () => {
                   </ProtectedRoute>
                 }
               />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </BrowserRouter>
           </CartProvider>
         </WalletProvider>
+        </ToastProvider>
       </AuthProvider>
     </ErrorBoundary>
   );
