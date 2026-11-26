@@ -2,9 +2,11 @@ package com.gullydrop.controller;
 
 import com.gullydrop.dto.chat.ChatMessageDto;
 import com.gullydrop.dto.chat.SendMessageRequest;
+import com.gullydrop.dto.common.ApiResponse;
 import com.gullydrop.security.UserPrincipal;
 import com.gullydrop.service.ChatService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
@@ -24,20 +26,21 @@ public class ChatController {
     }
 
     @GetMapping("/{orderId}/chat")
-    public ResponseEntity<List<ChatMessageDto>> getOrderMessages(
+    public ResponseEntity<ApiResponse<List<ChatMessageDto>>> getOrderMessages(
             @PathVariable Long orderId,
             @AuthenticationPrincipal UserPrincipal currentUser) {
         List<ChatMessageDto> messages = chatService.getOrderMessages(orderId, currentUser.getId());
-        return ResponseEntity.ok(messages);
+        return ResponseEntity.ok(ApiResponse.success(messages, "Order chat messages retrieved"));
     }
 
     @PostMapping("/{orderId}/chat")
-    public ResponseEntity<ChatMessageDto> sendMessage(
+    public ResponseEntity<ApiResponse<ChatMessageDto>> sendMessage(
             @PathVariable Long orderId,
             @Valid @RequestBody SendMessageRequest request,
             @AuthenticationPrincipal UserPrincipal currentUser) {
         ChatMessageDto message = chatService.sendMessage(orderId, currentUser.getId(), request.getMessageText());
-        return ResponseEntity.ok(message);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success(message, "Message sent successfully"));
     }
 
     @MessageMapping("/chat/send")
