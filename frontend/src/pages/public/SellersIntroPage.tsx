@@ -25,12 +25,12 @@ const SELLER_FEATURES = [
   {
     icon: Wallet,
     title: 'Guaranteed ledger settlement',
-    desc: 'Order funds are verified and locked in escrow before commuter assignment, guaranteeing immediate merchant credit upon doorstep confirmation.',
+    desc: 'Order funds are verified and locked in escrow before commuter matching, guaranteeing immediate merchant credit upon doorstep confirmation.',
   },
   {
     icon: Package,
     title: 'Catalog sizing by commuter capacity',
-    desc: 'Assign Backpack, Two-Wheeler Footboard, or Car Boot capacity tags so bulky crates only match commuters with suitable vehicles.',
+    desc: 'Assign Backpack, Two-Wheeler Footboard, or Car Trunk capacity tags so bulky crates only match commuters with suitable vehicles.',
   },
 ];
 

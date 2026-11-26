@@ -25,8 +25,8 @@ const VEHICLE_PROFILES = [
     surchargeAdded: '+ ₹15 package surcharge to bounty',
   },
   {
-    mode: 'Car / Hatchback Boot',
-    tier: 'CAR_BOOT',
+    mode: 'Car / Hatchback Trunk',
+    tier: 'CAR_TRUNK',
     typicalFit: 'Large parcels, bulky appliances, stacked multi-store bags',
     surchargeAdded: '+ ₹35 package surcharge to bounty',
   },

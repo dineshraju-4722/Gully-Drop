@@ -31,7 +31,7 @@ const LIFECYCLE_STEPS = [
     actor: 'COMMUTER -> OSRM + POSTGIS',
     icon: Route,
     summary:
-      'Before heading out for work or college, a commuter sets origin and destination coordinates, departure time, capacity tier (Backpack, Two-Wheeler Footboard, or Car Boot), and detour tolerance.',
+      'Before heading out for work or college, a commuter sets origin and destination coordinates, departure time, capacity tier (Backpack, Two-Wheeler Footboard, or Car Trunk), and detour tolerance.',
     detail:
       'Backend OSRM routing computes the actual road polyline (or labels a 1.3x urban road-factor estimate when offline) and persists a WGS 84 LineString in PostGIS.',
   },
@@ -71,8 +71,8 @@ const PACKAGE_TIERS = [
     surcharge: '₹15 tier surcharge',
   },
   {
-    tier: 'CAR_BOOT',
-    label: 'Car Boot / Hatch Trunk',
+    tier: 'CAR_TRUNK',
+    label: 'Car Trunk / Hatch',
     examples: 'Bulky household items, grouped boxes, fragile homeware crates',
     surcharge: '₹35 tier surcharge',
   },
@@ -119,8 +119,8 @@ export const HowItWorksPage: React.FC = () => {
             End-to-end state flow enforced by backend APIs
           </h2>
           <p className="mt-2 text-sm sm:text-base text-[#4A5D54]">
-            Every status transition — from <code className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">PENDING</code> to{' '}
-            <code className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">ASSIGNED</code>,{' '}
+            Every status transition — from <code className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">CREATED</code> to{' '}
+            <code className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">MATCHED</code>,{' '}
             <code className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">IN_TRANSIT</code>, and{' '}
             <code className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">DELIVERED</code> — requires deterministic validation.
           </p>

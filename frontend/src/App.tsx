@@ -10,6 +10,13 @@ import { SellersIntroPage } from './pages/public/SellersIntroPage';
 import { CommutersIntroPage } from './pages/public/CommutersIntroPage';
 import { EstimatorPage } from './pages/public/EstimatorPage';
 import { CoveragePage } from './pages/public/CoveragePage';
+import { AboutPage } from './pages/public/AboutPage';
+import { ContactPage } from './pages/public/ContactPage';
+import { FaqPage } from './pages/public/FaqPage';
+import { HelpCenterPage } from './pages/public/HelpCenterPage';
+import { TrustSafetyPage } from './pages/public/TrustSafetyPage';
+import { PrivacyPolicyPage } from './pages/public/PrivacyPolicyPage';
+import { TermsPage } from './pages/public/TermsPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { BuyerDashboard } from './pages/BuyerDashboard';
@@ -46,6 +53,13 @@ export const App: React.FC = () => {
               <Route path="/commuters" element={<CommutersIntroPage />} />
               <Route path="/estimator" element={<EstimatorPage />} />
               <Route path="/coverage" element={<CoveragePage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/faq" element={<FaqPage />} />
+              <Route path="/help" element={<HelpCenterPage />} />
+              <Route path="/trust-safety" element={<TrustSafetyPage />} />
+              <Route path="/privacy" element={<PrivacyPolicyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route

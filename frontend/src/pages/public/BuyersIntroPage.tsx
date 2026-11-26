@@ -93,7 +93,7 @@ export const BuyersIntroPage: React.FC = () => {
               </li>
             </ul>
             <div className="pt-2 border-t border-[#E2E8E4] text-xs text-[#4A5D54]">
-              Cancel anytime while <code className="font-mono bg-white px-1 rounded border border-[#E2E8E4]">PENDING</code> to immediately unlock escrow back to your available wallet balance.
+              Cancel anytime while <code className="font-mono bg-white px-1 rounded border border-[#E2E8E4]">CREATED</code> to immediately unlock escrow back to your available wallet balance.
             </div>
           </div>
         </div>
