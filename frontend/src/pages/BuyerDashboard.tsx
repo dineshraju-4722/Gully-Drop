@@ -412,7 +412,7 @@ export const BuyerDashboard: React.FC = () => {
                   <span className="text-emerald-700">₹{(Number(selectedProduct.price) + deliveryFee).toFixed(2)}</span>
                 </div>
                 <p className="text-[11px] text-slate-400 mt-1 italic">
-                  * Funds remain safe in escrow until you verify delivery with your 4-digit code.
+                  * Funds remain safe in escrow until you verify delivery with your 6-digit code.
                 </p>
               </div>
 

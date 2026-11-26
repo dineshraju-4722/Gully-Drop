@@ -118,12 +118,20 @@ public class SpatialMatchingService {
                     );
                     boolean acceptable = detourMin <= trip.getMaxDetourMinutes();
 
+                    double pickupDist = Math.round(GeometryUtils.distanceToLineStringMeters(
+                            order.getProduct().getPickupLocation(), trip.getRoutePath()));
+                    double dropDist = Math.round(GeometryUtils.distanceToLineStringMeters(
+                            order.getDropLocation(), trip.getRoutePath()));
+
                     return MatchedOrderDto.builder()
                             .order(OrderDto.fromEntity(order))
+                            .pickupDistanceMeters(pickupDist)
+                            .dropDistanceMeters(dropDist)
                             .estimatedDetourMinutes(Math.round(detourMin * 10.0) / 10.0)
                             .isDetourAcceptable(acceptable)
                             .build();
                 })
+                .filter(MatchedOrderDto::isDetourAcceptable)
                 .sorted(Comparator.comparingDouble(MatchedOrderDto::getEstimatedDetourMinutes))
                 .collect(Collectors.toList());
     }

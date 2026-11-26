@@ -59,14 +59,21 @@ export interface ProductDto {
 export interface OrderDto {
   id: number;
   buyerId: number;
+  buyerName?: string;
   sellerId: number;
+  sellerName?: string;
   commuterId?: number;
+  commuterName?: string;
   tripId?: number;
   productId: number;
   productTitle?: string;
+  packageTier?: PackageTier;
   dropLatitude: number;
   dropLongitude: number;
   dropAddress: string;
+  pickupLatitude?: number;
+  pickupLongitude?: number;
+  pickupAddress?: string;
   itemAmount: number;
   deliveryFee: number;
   totalAmount: number;
@@ -74,11 +81,13 @@ export interface OrderDto {
   pickupPhotoUrl?: string;
   deliveryPhotoUrl?: string;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface TripDto {
   id: number;
   commuterId: number;
+  commuterName?: string;
   originLatitude: number;
   originLongitude: number;
   destinationLatitude: number;
@@ -91,20 +100,11 @@ export interface TripDto {
 }
 
 export interface MatchedOrderDto {
-  orderId: number;
-  productTitle: string;
-  packageTier: PackageTier;
-  itemAmount: number;
-  deliveryFee: number;
-  pickupLatitude: number;
-  pickupLongitude: number;
-  pickupAddress: string;
-  dropLatitude: number;
-  dropLongitude: number;
-  dropAddress: string;
+  order: OrderDto;
   pickupDistanceMeters: number;
   dropDistanceMeters: number;
   estimatedDetourMinutes: number;
+  detourAcceptable: boolean;
 }
 
 export interface GpsLocationDto {
@@ -131,16 +131,16 @@ export interface TrustStatusDto {
   userId: number;
   trustScore: number;
   completedTripsCount: number;
-  kycStatus: KycStatus;
+  kycStatus?: KycStatus;
   canAcceptOrders: boolean;
-  maxOrderValueAllowed: number;
+  maxAllowedOrderAmount?: number | null;
   badgeLevel: string;
-  restrictionReason?: string;
+  unrestricted?: boolean;
+  restrictionReason?: string | null;
 }
 
 export interface OtpDisplayResponse {
   orderId: number;
   otp: string;
-  otpType: 'PICKUP' | 'DELIVERY';
-  message: string;
+  description: string;
 }

@@ -107,7 +107,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         email,
         phone,
         password,
-        role,
+        roles: [role],
       });
       const authData = (response.data as any)?.token ? response.data : (response.data as any)?.data;
       if (!authData || !authData.token) {

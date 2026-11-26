@@ -13,8 +13,8 @@ public class RestClientConfig {
     @Bean
     public RestTemplate restTemplate(RestTemplateBuilder builder) {
         return builder
-                .setConnectTimeout(Duration.ofSeconds(4))
-                .setReadTimeout(Duration.ofSeconds(4))
+                .connectTimeout(Duration.ofSeconds(4))
+                .readTimeout(Duration.ofSeconds(4))
                 .build();
     }
 }

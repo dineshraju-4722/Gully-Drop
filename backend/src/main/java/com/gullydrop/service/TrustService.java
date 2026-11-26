@@ -2,6 +2,8 @@ package com.gullydrop.service;
 
 import com.gullydrop.dto.user.TrustStatusDto;
 import com.gullydrop.entity.User;
+import com.gullydrop.enums.KycStatus;
+import com.gullydrop.enums.Role;
 import com.gullydrop.exception.ResourceNotFoundException;
 import com.gullydrop.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -32,14 +34,24 @@ public class TrustService {
         String badge = calculateBadge(trips, score);
         boolean isUnrestricted = trips >= UNRESTRICTED_TRIPS_THRESHOLD;
         BigDecimal limit = isUnrestricted ? null : STARTER_ORDER_LIMIT;
+        boolean canAccept = user.hasRole(Role.COMMUTER) && user.getKycStatus() == KycStatus.VERIFIED;
+        String reason = null;
+        if (user.getKycStatus() != KycStatus.VERIFIED) {
+            reason = "KYC verification required before accepting deliveries.";
+        } else if (!isUnrestricted) {
+            reason = "Starter commuters (< 5 trips) are limited to orders up to ₹500.00.";
+        }
 
         return TrustStatusDto.builder()
                 .userId(user.getId())
                 .trustScore(score)
                 .completedTripsCount(trips)
+                .kycStatus(user.getKycStatus())
+                .canAcceptOrders(canAccept)
                 .badgeLevel(badge)
                 .maxAllowedOrderAmount(limit)
                 .isUnrestricted(isUnrestricted)
+                .restrictionReason(reason)
                 .build();
     }
 

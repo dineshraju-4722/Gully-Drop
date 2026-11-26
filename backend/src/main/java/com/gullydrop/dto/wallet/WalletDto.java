@@ -18,16 +18,20 @@ public class WalletDto {
     private Long userId;
     private BigDecimal availableBalance;
     private BigDecimal lockedEscrowBalance;
+    private BigDecimal totalBalance;
     private Long version;
     private Instant updatedAt;
 
     public static WalletDto fromEntity(Wallet wallet) {
         if (wallet == null) return null;
+        BigDecimal avail = wallet.getAvailableBalance() != null ? wallet.getAvailableBalance() : BigDecimal.ZERO;
+        BigDecimal locked = wallet.getLockedEscrowBalance() != null ? wallet.getLockedEscrowBalance() : BigDecimal.ZERO;
         return WalletDto.builder()
                 .id(wallet.getId())
                 .userId(wallet.getUser().getId())
-                .availableBalance(wallet.getAvailableBalance())
-                .lockedEscrowBalance(wallet.getLockedEscrowBalance())
+                .availableBalance(avail)
+                .lockedEscrowBalance(locked)
+                .totalBalance(avail.add(locked))
                 .version(wallet.getVersion())
                 .updatedAt(wallet.getUpdatedAt())
                 .build();

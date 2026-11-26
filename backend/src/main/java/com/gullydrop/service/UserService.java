@@ -44,6 +44,9 @@ public class UserService {
 
     @Transactional
     public UserDto addRole(Long userId, Role role) {
+        if (role == null || role == Role.ADMIN) {
+            throw new BadRequestException("Cannot self-assign role: " + role);
+        }
         User user = getUserOrThrow(userId);
         Set<Role> roles = user.getRoleSet();
         roles.add(role);
@@ -56,6 +59,12 @@ public class UserService {
     public UserDto getUserProfile(Long userId) {
         User user = getUserOrThrow(userId);
         return UserDto.fromEntity(user);
+    }
+
+    @Transactional(readOnly = true)
+    public UserDto getPublicUserProfile(Long userId) {
+        User user = getUserOrThrow(userId);
+        return UserDto.fromPublicEntity(user);
     }
 
     @Transactional(readOnly = true)

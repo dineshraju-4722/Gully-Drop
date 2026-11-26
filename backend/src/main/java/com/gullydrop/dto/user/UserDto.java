@@ -37,4 +37,16 @@ public class UserDto {
                 .completedTripsCount(user.getCompletedTripsCount())
                 .build();
     }
+
+    public static UserDto fromPublicEntity(User user) {
+        if (user == null) return null;
+        return UserDto.builder()
+                .id(user.getId())
+                .fullName(user.getFullName())
+                .roles(user.getRoleSet())
+                .kycStatus(user.getKycStatus())
+                .trustScore(user.getTrustScore())
+                .completedTripsCount(user.getCompletedTripsCount())
+                .build();
+    }
 }

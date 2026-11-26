@@ -60,6 +60,13 @@ public class AuthService {
         Set<Role> roles = request.getRoles();
         if (roles == null || roles.isEmpty()) {
             roles = Set.of(Role.BUYER);
+        } else {
+            roles = roles.stream()
+                    .filter(r -> r != Role.ADMIN)
+                    .collect(java.util.stream.Collectors.toSet());
+            if (roles.isEmpty()) {
+                roles = Set.of(Role.BUYER);
+            }
         }
 
         User user = User.builder()

@@ -52,8 +52,12 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
 
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!otp.trim()) {
-      setErrorMsg('Please enter the 6-digit OTP code');
+    if (!/^\d{6}$/.test(otp.trim())) {
+      setErrorMsg('Please enter the exact 6-digit OTP code.');
+      return;
+    }
+    if (!photoUrl.trim()) {
+      setErrorMsg('Please upload a handover verification photo before submitting.');
       return;
     }
 
@@ -68,7 +72,7 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
     try {
       await apiClient.post(endpoint, {
         otp: otp.trim(),
-        photoUrl: photoUrl || undefined,
+        photoUrl: photoUrl.trim(),
       });
 
       setSuccessMsg(
@@ -140,20 +144,20 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
               maxLength={6}
               value={otp}
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-              placeholder="e.g. 4892"
+              placeholder="e.g. 234567"
               className="w-full text-center tracking-widest text-2xl font-black px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:bg-white text-slate-800 font-mono"
             />
             <p className="text-[11px] text-slate-400 mt-1">
               {otpType === 'PICKUP'
-                ? 'The shopkeeper can find this code under "Show Handover Code" on their screen.'
-                : 'The customer can find this code under "Show Secret Drop Code" on their orders screen.'}
+                ? 'Ask the shopkeeper for the 6-digit Pickup Handover Code shown on their dashboard.'
+                : 'Ask the customer for the 6-digit Secret Drop Code shown on their orders screen.'}
             </p>
           </div>
 
           {/* Photo Evidence Upload */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Package Photo Proof (Recommended for Trust Score)
+              Package Photo Proof (Required)
             </label>
             <label className="border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-4 flex flex-col items-center justify-center gap-1.5 cursor-pointer bg-slate-50/50 hover:bg-emerald-50/20 transition-all">
               <Camera className="w-5 h-5 text-slate-400" />

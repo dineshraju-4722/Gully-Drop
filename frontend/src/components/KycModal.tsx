@@ -50,7 +50,7 @@ export const KycModal: React.FC<KycModalProps> = ({ isOpen, onClose }) => {
     setSubmitting(true);
     setStatusMsg(null);
     try {
-      await apiClient.post('/api/users/kyc', { documentUrl: docUrl });
+      await apiClient.post('/api/users/kyc', { docUrl });
       await refreshUser();
       setStatusMsg({ type: 'success', text: 'KYC submitted successfully! Status is now PENDING.' });
     } catch (err: any) {

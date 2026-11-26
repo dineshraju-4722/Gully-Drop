@@ -29,7 +29,7 @@ public class FileSystemStorageService implements StorageService {
 
     private final Path rootLocation;
 
-    public FileSystemStorageService(@Value("${app.storage.upload-dir:uploads}") String uploadDir) {
+    public FileSystemStorageService(@Value("${gullydrop.storage.upload-dir:${app.storage.upload-dir:uploads}}") String uploadDir) {
         this.rootLocation = Paths.get(uploadDir).toAbsolutePath().normalize();
     }
 

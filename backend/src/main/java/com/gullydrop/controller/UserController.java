@@ -70,8 +70,11 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<UserDto>> getUserProfile(@PathVariable Long id) {
-        UserDto user = userService.getUserProfile(id);
+    public ResponseEntity<ApiResponse<UserDto>> getUserProfile(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long id) {
+        boolean isOwnerOrAdmin = principal != null && (principal.getId().equals(id) || principal.getRoles().contains(com.gullydrop.enums.Role.ADMIN));
+        UserDto user = isOwnerOrAdmin ? userService.getUserProfile(id) : userService.getPublicUserProfile(id);
         return ResponseEntity.ok(ApiResponse.success(user, "User profile retrieved"));
     }
 }

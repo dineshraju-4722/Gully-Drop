@@ -12,6 +12,8 @@ import lombok.NoArgsConstructor;
 @Builder
 public class MatchedOrderDto {
     private OrderDto order;
+    private Double pickupDistanceMeters;
+    private Double dropDistanceMeters;
     private Double estimatedDetourMinutes;
     private boolean isDetourAcceptable;
 }

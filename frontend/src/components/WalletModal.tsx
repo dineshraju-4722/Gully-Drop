@@ -70,7 +70,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => 
         <div className="mx-6 mt-4 p-3.5 bg-emerald-50/70 border border-emerald-200/80 rounded-2xl text-xs text-emerald-900 flex items-start gap-2.5">
           <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
           <p className="leading-relaxed">
-            <span className="font-bold">How escrow protects you:</span> Payment is safely reserved when you order. The store and neighbor courier receive their payout only after you verify the delivery with your secret 4-digit code.
+            <span className="font-bold">How escrow protects you:</span> Payment is safely reserved when you order. The store and neighbor courier receive their payout only after you verify the delivery with your secret 6-digit code.
           </p>
         </div>
 

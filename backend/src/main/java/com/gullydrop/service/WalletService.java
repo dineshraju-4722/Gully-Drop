@@ -58,7 +58,7 @@ public class WalletService {
         });
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public WalletDto getWallet(Long userId) {
         Wallet wallet = getOrCreateWalletEntity(userId);
         return WalletDto.fromEntity(wallet);
@@ -85,7 +85,7 @@ public class WalletService {
         return WalletDto.fromEntity(wallet);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public List<WalletLedgerDto> getLedgerHistory(Long userId) {
         Wallet wallet = getOrCreateWalletEntity(userId);
         return walletLedgerRepository.findByWalletIdOrderByCreatedAtDesc(wallet.getId())

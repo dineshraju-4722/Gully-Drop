@@ -466,59 +466,63 @@ export const CommuterDashboard: React.FC = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {matchedOrders.map((order) => (
-                <div
-                  key={order.orderId}
-                  className="p-5 rounded-2xl border border-slate-200 hover:border-purple-300 bg-white transition-all shadow-xs flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <span className="text-xs font-bold text-slate-900">{order.productTitle}</span>
-                      <span className="text-sm font-black text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                        +₹{order.deliveryFee.toFixed(2)} Cash Reward
-                      </span>
-                    </div>
-
-                    <div className="space-y-1.5 text-xs text-slate-600 my-3">
-                      <div className="flex items-start gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-blue-500 shrink-0 mt-0.5" />
-                        <div>
-                          <span className="font-semibold text-slate-700">Collect from:</span> {order.pickupAddress}
-                          <span className="text-slate-400 ml-1">({Math.round(order.pickupDistanceMeters)}m from your route)</span>
-                        </div>
-                      </div>
-                      <div className="flex items-start gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
-                        <div>
-                          <span className="font-semibold text-slate-700">Deliver to:</span> {order.dropAddress}
-                          <span className="text-slate-400 ml-1">({Math.round(order.dropDistanceMeters)}m from your route)</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-4 text-xs font-semibold text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-100 mb-4">
-                      <div className="flex items-center gap-1 text-purple-700">
-                        <Clock className="w-3.5 h-3.5" />
-                        <span>Detour: ~{Math.round(order.estimatedDetourMinutes)} mins</span>
-                      </div>
-                      <div>Vehicle: {order.packageTier.toLowerCase().replace('_', ' ')}</div>
-                      <div>Order Value: ₹{order.itemAmount}</div>
-                    </div>
-                  </div>
-
-                  <button
-                    disabled={!canAccept || acceptingOrderId === order.orderId}
-                    onClick={() => handleAcceptOrder(order.orderId)}
-                    className="w-full py-2.5 px-4 bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white font-bold text-xs rounded-xl shadow-md shadow-purple-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+              {matchedOrders.map((match) => {
+                const ord = match.order;
+                const fee = Number(ord.deliveryFee ?? 0);
+                return (
+                  <div
+                    key={ord.id}
+                    className="p-5 rounded-2xl border border-slate-200 hover:border-purple-300 bg-white transition-all shadow-xs flex flex-col justify-between"
                   >
-                    {acceptingOrderId === order.orderId
-                      ? 'Confirming Delivery...'
-                      : canAccept
-                      ? `Accept Delivery (+₹${order.deliveryFee.toFixed(2)})`
-                      : 'Verify Identity to Accept'}
-                  </button>
-                </div>
-              ))}
+                    <div>
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <span className="text-xs font-bold text-slate-900">{ord.productTitle || `Order #${ord.id}`}</span>
+                        <span className="text-sm font-black text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                          +₹{fee.toFixed(2)} Cash Reward
+                        </span>
+                      </div>
+
+                      <div className="space-y-1.5 text-xs text-slate-600 my-3">
+                        <div className="flex items-start gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-blue-500 shrink-0 mt-0.5" />
+                          <div>
+                            <span className="font-semibold text-slate-700">Collect from:</span> {ord.pickupAddress}
+                            <span className="text-slate-400 ml-1">({Math.round(match.pickupDistanceMeters ?? 0)}m from your route)</span>
+                          </div>
+                        </div>
+                        <div className="flex items-start gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                          <div>
+                            <span className="font-semibold text-slate-700">Deliver to:</span> {ord.dropAddress}
+                            <span className="text-slate-400 ml-1">({Math.round(match.dropDistanceMeters ?? 0)}m from your route)</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-4 text-xs font-semibold text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-100 mb-4">
+                        <div className="flex items-center gap-1 text-purple-700">
+                          <Clock className="w-3.5 h-3.5" />
+                          <span>Detour: ~{Math.round(match.estimatedDetourMinutes ?? 0)} mins</span>
+                        </div>
+                        <div>Vehicle: {(ord.packageTier || 'BACKPACK').toLowerCase().replace(/_/g, ' ')}</div>
+                        <div>Order Value: ₹{ord.itemAmount}</div>
+                      </div>
+                    </div>
+
+                    <button
+                      disabled={!canAccept || acceptingOrderId === ord.id}
+                      onClick={() => handleAcceptOrder(ord.id)}
+                      className="w-full py-2.5 px-4 bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white font-bold text-xs rounded-xl shadow-md shadow-purple-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                    >
+                      {acceptingOrderId === ord.id
+                        ? 'Confirming Delivery...'
+                        : canAccept
+                        ? `Accept Delivery (+₹${fee.toFixed(2)})`
+                        : 'Verify Identity to Accept'}
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           )}
         </section>
