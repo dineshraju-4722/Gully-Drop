@@ -1,4 +1,4 @@
-# GullyDrop — Crowd-Sourced Hyperlocal Delivery Platform
+# GullyDrop 2.0 — Crowd-Sourced Hyperlocal Delivery Platform
 
 [![Java 21](https://img.shields.io/badge/Java-21-orange.svg)](https://adoptium.net/)
 [![Spring Boot 3.4.3](https://img.shields.io/badge/Spring%20Boot-3.4.3-brightgreen.svg)](https://spring.io/projects/spring-boot)
@@ -7,197 +7,113 @@
 [![React 19](https://img.shields.io/badge/React-19-61dafb.svg)](https://react.dev/)
 [![Tailwind CSS 4](https://img.shields.io/badge/TailwindCSS-4-38bdf8.svg)](https://tailwindcss.com/)
 
-**GullyDrop** connects local neighbourhood merchants, buyers, and everyday commuters traveling along their regular routes to enable rapid, low-cost, crowd-sourced package delivery.
+**GullyDrop** is a production-oriented hyperlocal marketplace and crowd-sourced delivery platform where neighborhood purchases are carried by everyday commuters already traveling matching city corridors. Rather than relying on a dedicated fleet, deliveries match PostGIS route geometries (`ST_DWithin`), preserve funds inside an optimistic-locked wallet escrow ledger, and complete custody handoffs through dual BCrypt-hashed 6-digit OTPs and photographic proof.
 
 ---
 
-## Architectural Highlights
+## Key Platform Capabilities
 
-- **Spatial Route Corridor Matching:** PostGIS geography queries (`ST_DWithin`) match waiting packages within 3,000 meters of a commuter's actual route path geometry.
-- **Detour Tolerance Engine:** Integrates with OSRM (Open Source Routing Machine) to calculate true driving travel minutes and reject trips that exceed the commuter's configured detour tolerance.
-- **Atomic Escrow Ledger:** Append-only ledger with `@Version` optimistic locking guarantees zero balance discrepancies, automatic escrow hold on purchase, and instant settlement to seller and commuter upon verified delivery.
-- **Dual-OTP Cryptographic Handoff:** Independent BCrypt-hashed pickup and delivery OTPs verify each physical custody transfer, backed by photographic evidence stored on disk.
-- **Real-Time GPS Tracking & Chat:** STOMP WebSocket (native WebSocket `/ws` with SockJS fallback) broadcasts live commuter coordinates and order-scoped messages with automatic phone number masking for privacy.
-- **Trust & KYC Governance:** Dynamic trust scoring, badge tiers (Starter, Silver, Gold, Platinum), and automated restrictions (e.g. ₹500 cap for commuters with fewer than 5 completed trips).
-
----
-
-## System Architecture
-
-```text
-                                 ┌─────────────────────────────────┐
-                                 │      React 19 + TypeScript      │
-                                 │   Vite + Tailwind CSS + Leaflet │
-                                 │         (Port 5173)             │
-                                 └───────────────┬─────────────────┘
-                                                 │ REST & STOMP /ws
-                                                 ▼
-                                 ┌─────────────────────────────────┐
-                                 │      Spring Boot 3.4 Backend    │
-                                 │    Security + Spatial + Escrow  │
-                                 │         (Port 8082)             │
-                                 └──────┬──────────────────┬───────┘
-                                        │                  │
-                      JPA / Hibernate   │                  │ Spring Data Redis
-                                        ▼                  ▼
-                         ┌───────────────────────┐ ┌────────────────┐
-                         │ PostgreSQL 16/PostGIS │ │    Redis 7     │
-                         │   (Host Port 5433)    │ │  (Port 6379)   │
-                         └───────────────────────┘ └────────────────┘
-```
+- **Commercial Public Website & Interactive Estimator:** Public landing page, role onboarding flows (Buyers, Sellers, Commuters), live delivery fee estimator with explicit `OSRM_LIVE` vs heuristic attribution, Bengaluru corridor overview (clearly marked illustrative data), Trust & Safety guide, searchable FAQ, Help Centre, and Contact form (`POST /api/public/contact`).
+- **Complete Buyer Marketplace:** Category/price/tier/rating search and pagination (`/api/products/paged`), autocomplete, product image galleries, merchant storefronts, persistent cart with multi-seller grouping (`orderGroupId`), wishlist, recently viewed history, Leaflet saved-address picker, order timelines, printable HTML receipts, ratings, cancellations, and support tickets.
+- **Merchant Storefront Portal (`SellerDashboard`):** Storefront branding, opening hours & holiday controls, catalog inventory & low-stock alerts, preparation confirmation, pickup OTP reveal, SQL-backed analytics, and CSV exports.
+- **Commuter Delivery Portal (`CommuterDashboard` & Live Tracking):** Vehicle capacity garage, recurring commute schedules, one-click trip publishing, PostGIS corridor match inspector, browser Geolocation + `VITE_DEMO_MODE`-gated simulator ticks over STOMP WebSocket, dual-OTP completion, and issue reporting.
+- **Admin Governance & Safety (`AdminDashboard`):** Platform KPIs, account suspension enforcement, KYC approval/rejection, catalog moderation, order dispute resolution (refund or release), dynamic fee/radius configuration (`platform_settings`), and immutable audit logging (`admin_audit_logs`).
+- **Security & Resilience:** Stateless JWT + role-based ACLs (`@EnableMethodSecurity`), private KYC/proof media access enforcement, authenticated STOMP `CONNECT`/`SUBSCRIBE` channel interceptor, `CorrelationIdFilter` (MDC), `RateLimitingFilter` (`429`), `OrderExpirationScheduler`, `@EntityGraph` query optimization, and production startup fail-safes.
 
 ---
 
-## Ports & Environment Configuration
+## Documentation Suite
 
-| Service | Port | Host Mapping | Purpose |
-|---------|------|--------------|---------|
-| **PostgreSQL 16 + PostGIS 3.4** | `5432` | `localhost:5433` | Spatial database & persistent storage |
-| **Redis 7** | `6379` | `localhost:6379` | Real-time GPS location cache (10m TTL) & OTP store |
-| **Spring Boot Backend** | `8082` | `http://localhost:8082` | REST APIs & WebSocket broker |
-| **React Frontend** | `5173` | `http://localhost:5173` | Interactive user portal |
-
----
-
-## Quick Start Guide
-
-### 1. Prerequisites
-- **Java 21** (`java -version`)
-- **Node.js 20+** and **npm** (`node -v`, `npm -v`)
-- **Docker Desktop** running on Windows
-
-### 2. Start Database & Cache Containers
-From the project root:
-```bash
-docker compose up -d
-```
-Verify containers are healthy:
-```bash
-docker compose ps
-```
-
-### 3. Run Backend (Spring Boot 3.4)
-```bash
-cd backend
-.\gradlew.bat bootRun
-```
-*Backend initializes Flyway migrations automatically and starts on `http://localhost:8082`.*
-
-### 4. Run Frontend (React 19 + Vite)
-In a separate terminal:
-```bash
-cd frontend
-npm run dev
-```
-*Frontend opens at `http://localhost:5173`.*
+| Document | Focus |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System topology Mermaid diagrams, spatial pipeline, escrow state machine, lazy SPA design |
+| [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | Flyway `V1`–`V8` migrations, Mermaid ERD, WGS 84 GiST spatial indexes, constraints |
+| [docs/API_REFERENCE.md](docs/API_REFERENCE.md) | Standardized `ApiResponse<T>`/`PageResponse<T>` envelopes, REST endpoints & STOMP topics |
+| [docs/SECURITY.md](docs/SECURITY.md) | JWT prod checks, suspension locks, private media ACLs, WebSocket interceptor & headers |
+| [docs/TESTING.md](docs/TESTING.md) | Automated JUnit 5, `@WebMvcTest`, PostGIS Testcontainers, Vitest & Playwright suite guide |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Local Docker dev, `docker-compose.prod.yml`, Nginx reverse proxy, backups & liveness checks |
+| [docs/ENGINEERING_DECISIONS.md](docs/ENGINEERING_DECISIONS.md) | Architectural Decision Records (PostGIS, cart splitting, OSRM fallback, optimistic escrow) |
+| [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) | Evaluator walkthrough & seeded `@Profile("!prod")` persona credentials |
+| [INTERVIEW_GUIDE.md](INTERVIEW_GUIDE.md) | System design deep-dive talking points, tradeoffs & scaling paths |
+| [DESIGN.md](DESIGN.md) | Color tokens, typography (`Bricolage Grotesque`, `Work Sans`, `JetBrains Mono`) & UI system |
+| [UPGRADE_PLAN.md](UPGRADE_PLAN.md) | Initial audit report documenting GullyDrop 1.0 issues resolved in 2.0 |
+| [IMPLEMENTATION_PROGRESS.md](IMPLEMENTATION_PROGRESS.md) | Complete topic-by-topic commit and verification history |
 
 ---
 
-## Demo Accounts & Test Credentials
+## Ports & Quick Start
 
-The platform includes pre-configured personas for end-to-end evaluation:
+| Service | Container / Runtime Port | Purpose |
+|---|---|---|
+| **PostgreSQL 16 + PostGIS 3.4** | `localhost:5433` -> `5432` | Relational persistence & PostGIS geography (`SRID 4326`) |
+| **Redis 7** | `localhost:6379` | Ephemeral commuter GPS cache (`10m` TTL) & OTP cache (`24h` TTL) |
+| **Spring Boot 3.4 Backend** | `http://localhost:8082` | REST APIs (`/api/**`), STOMP broker (`/ws`), Actuator (`/actuator/health`) |
+| **React 19 Vite SPA** | `http://localhost:5173` | Commercial web interface & role portals (Nginx port `80` in prod Compose) |
 
-| Persona | Email | Password | Role |
-|---------|-------|----------|------|
-| **Buyer** | `buyer@gullydrop.com` | `Password123!` | BUYER |
-| **Seller** | `seller@gullydrop.com` | `Password123!` | SELLER |
-| **Commuter** | `commuter@gullydrop.com` | `Password123!` | COMMUTER |
+### Run Locally (Development)
+1. Start databases:
+   ```bash
+   docker compose up -d
+   ```
+2. Start backend (`backend/build.gradle`, Gradle Groovy DSL):
+   ```bash
+   cd backend
+   .\gradlew.bat bootRun
+   ```
+3. Start frontend:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
 
-*Quick-autofill buttons are embedded directly on the Login screen.*
-
----
-
-## End-to-End Walkthrough Demonstration
-
-1. **Top-Up Wallet (Buyer):**
-   - Log in with the demo Buyer account (`buyer@gullydrop.com`).
-   - Open the Wallet dialog in the navbar and add demo balance (`+₹1000`).
-2. **List Inventory (Seller):**
-   - Switch active persona to **Seller** (or log in as `seller@gullydrop.com`).
-   - Publish a local product with pickup address and package tier.
-3. **Place Escrow Order (Buyer):**
-   - Switch to **Buyer** persona.
-   - Select a product, choose or enter a drop address, and confirm escrow lock (`itemPrice + deliveryFee`).
-4. **Publish Commute Corridor (Commuter):**
-   - Switch to **Commuter** persona.
-   - Publish a commute route (origin, destination, detour tolerance, vehicle tier).
-   - Ensure identity KYC status is `VERIFIED` (demo accounts are pre-verified; new accounts can use demo verification in non-production environments).
-5. **Corridor Match & Acceptance:**
-   - The PostGIS spatial engine matches open orders within the 3,000m route corridor whose OSRM detour fits the configured tolerance.
-   - Commuter accepts the matched delivery.
-6. **Pickup Handoff:**
-   - Seller opens incoming order and retrieves the 6-digit Pickup OTP.
-   - Commuter submits the 6-digit Pickup OTP along with package photo evidence to transition the order to `IN_TRANSIT`.
-7. **Live GPS Tracking & Chat:**
-   - Open the order tracking page (`/tracking/:orderId`) to view live Leaflet map tracking and send masked order-scoped messages.
-   - Simulated GPS movement controls are available in demo mode for testing.
-8. **Delivery Completion & Escrow Payout:**
-   - Buyer opens the order and reveals the 6-digit Delivery OTP.
-   - Commuter submits the 6-digit Delivery OTP and delivery photo proof -> Order transitions to `DELIVERED` -> Escrow automatically settles to `COMPLETED`, crediting seller and commuter wallets and increasing commuter trust score.
+> **Note on Seeded Demo Data:** When running without the `prod` Spring profile, `DataInitializer` seeds demo personas (`buyer@gullydrop.com`, `seller@gullydrop.com`, `commuter@gullydrop.com`, `admin@gullydrop.com` with password `Password123!`) and sample Bengaluru neighborhood catalog listings. See [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md).
 
 ---
 
-> **Note:** Active development of **GullyDrop 2.0** is tracked in [UPGRADE_PLAN.md](./UPGRADE_PLAN.md) and [IMPLEMENTATION_PROGRESS.md](./IMPLEMENTATION_PROGRESS.md). Simulated wallet top-ups, instant demo KYC verification, and GPS movement simulation are intended exclusively for local/demo evaluation.
+## Automated Verification Commands
+
+- **Backend Unit & `@WebMvcTest` Security Suite (JVM):**
+  ```powershell
+  $env:JAVA_HOME="C:\Users\harsh\.jdks\ms-21.0.10"
+  cd backend
+  .\gradlew.bat test --tests com.gullydrop.controller.ControllerSecurityWebTest --tests com.gullydrop.security.SecurityAndResilienceUnitTest --tests '*Unit*' --tests '*ControllerTest' --tests 'com.gullydrop.controller.*'
+  ```
+- **PostGIS + Flyway `V1`–`V8` Integration Suite (Requires Docker Engine):**
+  ```bash
+  cd backend
+  ./gradlew test --tests com.gullydrop.integration.PostgisEscrowIntegrationTest
+  ```
+- **Frontend Vitest, Type Check & Code-Split Production Build:**
+  ```bash
+  cd frontend
+  npm test && npx tsc --noEmit && npm run build
+  ```
 
 ---
 
-## Automated Verification Suite
-
-Run full backend unit and integration tests:
-```bash
-cd backend
-.\gradlew.bat test
-```
-
-Run frontend production bundle verification:
-```bash
-cd frontend
-npm run build
-```
-
----
-
-## Repository Structure
+## Repository Layout
 
 ```text
 GullyDrop/
+├── .github/workflows/ci.yml        # GitHub Actions backend unit, PostGIS integration & frontend CI
+├── docker-compose.yml              # Local PostGIS 16 + Redis 7 infrastructure
+├── docker-compose.prod.yml         # Full-stack multi-stage production container orchestration
+├── scripts/                        # PostgreSQL compressed backup & liveness verification helpers
+├── docs/                           # Architecture, DB, API, Security, Testing, Deployment, ADRs & Demo guides
 ├── backend/
-│   ├── build.gradle
-│   ├── settings.gradle
-│   ├── gradlew.bat
+│   ├── Dockerfile                  # Non-root Temurin 21 multi-stage image
+│   ├── build.gradle                # Gradle Groovy DSL configuration
 │   └── src/
-│       ├── main/java/com/gullydrop/
-│       │   ├── config/              # REST & App configuration
-│       │   ├── controller/          # REST & WebSocket endpoints
-│       │   ├── dto/                 # Request/Response DTO contracts
-│       │   ├── entity/              # JPA domain entities (Spatial JTS)
-│       │   ├── enums/               # Status & Tier enumerations
-│       │   ├── exception/           # Centralized exception handling
-│       │   ├── repository/          # Spring Data JPA repositories
-│       │   ├── security/            # JWT authentication & UserDetails
-│       │   ├── service/             # Business logic, Escrow & Spatial
-│       │   ├── websocket/           # STOMP broker configuration
-│       │   └── GullyDropApplication.java
-│       └── main/resources/
-│           ├── application.yml
-│           └── db/migration/        # Flyway SQL migrations (V1, V2)
-├── frontend/
-│   ├── package.json
-│   ├── vite.config.ts
-│   └── src/
-│       ├── api/                     # Axios instance & JWT interceptor
-│       ├── components/              # DeliveryMap, Navbar, Modals
-│       ├── context/                 # Auth & Wallet context providers
-│       ├── hooks/                   # Custom React hooks
-│       ├── layouts/                 # Main responsive layout
-│       ├── pages/                   # Buyer, Seller, Commuter, Tracking
-│       ├── services/                # STOMP WebSocket client
-│       └── types/                   # TypeScript interfaces
-├── docker-compose.yml               # PostGIS 16 & Redis 7 stack
-├── UPGRADE_PLAN.md                  # GullyDrop 2.0 audit & architecture roadmap
-├── IMPLEMENTATION_PROGRESS.md       # Complete implementation & commit audit trail
-└── README.md
+│       ├── main/java/com/gullydrop/ # Controllers, DTOs, Entities, Security, Services, Spatial, WebSocket
+│       ├── main/resources/db/migration/ # Flyway SQL migrations V1 through V8
+│       └── test/java/com/gullydrop/ # JUnit 5, @WebMvcTest & Testcontainers PostGIS suites
+└── frontend/
+    ├── Dockerfile & nginx.conf     # Multi-stage Vite + Nginx reverse proxy & security headers
+    ├── e2e/ & playwright.config.ts # Playwright E2E smoke specs
+    └── src/
+        ├── __tests__/              # Vitest + Testing Library unit & component suite
+        ├── components/, layouts/   # Commercial UI system, maps, modals & role layouts
+        ├── context/, hooks/, api/  # Auth, Cart, Wallet, Toast & Axios JWT interceptors
+        └── pages/                  # Lazy-loaded public, buyer, seller, commuter, tracking & admin views
 ```
-
----
-*Developed with Spring Boot 3.4, PostGIS 3.4, Redis 7, and React 19.*
