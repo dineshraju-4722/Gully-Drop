@@ -1,0 +1,80 @@
+# Production full-stack orchestration for GullyDrop
+# Ensure JWT_SECRET and DB_PASSWORD are provided via environment variables or .env
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: gullydrop_prod_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-gullydrop}
+      POSTGRES_USER: ${DB_USER:-gullydrop}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set strong DB_PASSWORD in .env}
+    volumes:
+      - gullydrop_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-gullydrop} -d ${DB_NAME:-gullydrop}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: gullydrop_prod_redis
+    restart: unless-stopped
+    volumes:
+      - gullydrop_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: gullydrop_prod_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-gullydrop}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-gullydrop}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?Set strong DB_PASSWORD in .env}
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET:?Set 32+ char JWT_SECRET in .env}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:80,http://localhost:5173}
+      ALLOW_DEMO_SELF_TOPUP: ${ALLOW_DEMO_SELF_TOPUP:-false}
+    volumes:
+      - gullydrop_uploads:/app/uploads
+    ports:
+      - "${PORT:-8082}:8082"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ""
+        VITE_WS_URL: "/ws"
+        VITE_DEMO_MODE: ${VITE_DEMO_MODE:-false}
+    container_name: gullydrop_prod_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  gullydrop_pgdata:
+    driver: local
+  gullydrop_redisdata:
+    driver: local
+  gullydrop_uploads:
+    driver: local
