@@ -87,6 +87,10 @@ public class Order {
     @Column(name = "refund_reason", length = 500)
     private String refundReason;
 
+    @Column(name = "seller_prep_confirmed", nullable = false)
+    @Builder.Default
+    private Boolean sellerPrepConfirmed = false;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -105,6 +109,9 @@ public class Order {
         }
         if (refundRequested == null) {
             refundRequested = false;
+        }
+        if (sellerPrepConfirmed == null) {
+            sellerPrepConfirmed = false;
         }
     }
 

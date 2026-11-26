@@ -18,6 +18,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findBySellerId(Long sellerId);
     List<Order> findByCommuterId(Long commuterId);
     List<Order> findByStatus(OrderStatus status);
+    boolean existsByProductId(Long productId);
 
     @Query(value = """
         SELECT DISTINCT o.* FROM orders o

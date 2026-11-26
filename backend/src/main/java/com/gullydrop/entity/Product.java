@@ -59,6 +59,10 @@ public class Product {
     @Builder.Default
     private Integer stockQuantity = 25;
 
+    @Column(name = "low_stock_threshold", nullable = false)
+    @Builder.Default
+    private Integer lowStockThreshold = 5;
+
     @Column(name = "image_url", length = 500)
     private String imageUrl;
 
@@ -91,6 +95,9 @@ public class Product {
         }
         if (stockQuantity == null) {
             stockQuantity = 25;
+        }
+        if (lowStockThreshold == null) {
+            lowStockThreshold = 5;
         }
         if (averageRating == null) {
             averageRating = BigDecimal.ZERO;

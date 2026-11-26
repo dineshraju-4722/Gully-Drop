@@ -3,15 +3,20 @@ package com.gullydrop.service;
 import com.gullydrop.dto.product.CreateProductRequest;
 import com.gullydrop.dto.product.ProductDto;
 import com.gullydrop.dto.product.StorefrontDto;
+import com.gullydrop.dto.product.UpdateProductRequest;
 import com.gullydrop.entity.Product;
 import com.gullydrop.entity.Review;
+import com.gullydrop.entity.SellerStore;
 import com.gullydrop.entity.User;
 import com.gullydrop.enums.PackageTier;
 import com.gullydrop.enums.ReviewType;
 import com.gullydrop.enums.Role;
 import com.gullydrop.exception.ResourceNotFoundException;
+import com.gullydrop.exception.UnauthorizedException;
+import com.gullydrop.repository.OrderRepository;
 import com.gullydrop.repository.ProductRepository;
 import com.gullydrop.repository.ReviewRepository;
+import com.gullydrop.repository.SellerStoreRepository;
 import com.gullydrop.repository.UserRepository;
 import com.gullydrop.spatial.GeometryUtils;
 import jakarta.persistence.criteria.Predicate;
@@ -35,13 +40,19 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
     private final ReviewRepository reviewRepository;
+    private final OrderRepository orderRepository;
+    private final SellerStoreRepository sellerStoreRepository;
 
     public ProductService(ProductRepository productRepository,
                           UserRepository userRepository,
-                          ReviewRepository reviewRepository) {
+                          ReviewRepository reviewRepository,
+                          OrderRepository orderRepository,
+                          SellerStoreRepository sellerStoreRepository) {
         this.productRepository = productRepository;
         this.userRepository = userRepository;
         this.reviewRepository = reviewRepository;
+        this.orderRepository = orderRepository;
+        this.sellerStoreRepository = sellerStoreRepository;
     }
 
     @Transactional
@@ -50,7 +61,7 @@ public class ProductService {
                 .orElseThrow(() -> new ResourceNotFoundException("Seller not found: " + sellerId));
 
         if (!seller.hasRole(Role.SELLER)) {
-            seller.getRoleSet().add(Role.SELLER);
+            seller.addRole(Role.SELLER);
             userRepository.save(seller);
         }
 
@@ -199,21 +210,126 @@ public class ProductService {
                         .setScale(2, RoundingMode.HALF_UP);
 
         ProductDto first = products.isEmpty() ? null : products.get(0);
+        SellerStore storeProfile = sellerStoreRepository != null
+                ? sellerStoreRepository.findBySellerId(sellerId).orElse(null)
+                : null;
 
         return StorefrontDto.builder()
                 .sellerId(seller.getId())
-                .sellerName(seller.getFullName())
+                .sellerName(storeProfile != null ? storeProfile.getStoreName() : seller.getFullName())
                 .kycStatus(seller.getKycStatus())
                 .trustScore(seller.getTrustScore())
                 .completedTripsCount(seller.getCompletedTripsCount())
                 .productCount(products.size())
                 .averageSellerRating(avgRating)
                 .sellerReviewCount(sellerReviews.size())
-                .pickupAddress(first != null ? first.getPickupAddress() : null)
-                .pickupLatitude(first != null ? first.getPickupLatitude() : null)
-                .pickupLongitude(first != null ? first.getPickupLongitude() : null)
+                .pickupAddress(storeProfile != null ? storeProfile.getAddressLine() : (first != null ? first.getPickupAddress() : null))
+                .pickupLatitude(storeProfile != null ? storeProfile.getLatitude() : (first != null ? first.getPickupLatitude() : null))
+                .pickupLongitude(storeProfile != null ? storeProfile.getLongitude() : (first != null ? first.getPickupLongitude() : null))
+                .tagline(storeProfile != null ? storeProfile.getTagline() : null)
+                .description(storeProfile != null ? storeProfile.getDescription() : null)
+                .primaryCategory(storeProfile != null ? storeProfile.getPrimaryCategory() : null)
+                .logoUrl(storeProfile != null ? storeProfile.getLogoUrl() : null)
+                .bannerUrl(storeProfile != null ? storeProfile.getBannerUrl() : null)
+                .openingHours(storeProfile != null ? storeProfile.getOpeningHours() : null)
+                .isOpen(storeProfile == null || Boolean.TRUE.equals(storeProfile.getIsOpen()))
+                .onHoliday(storeProfile != null && Boolean.TRUE.equals(storeProfile.getOnHoliday()))
+                .holidayNote(storeProfile != null ? storeProfile.getHolidayNote() : null)
                 .products(products)
                 .build();
+    }
+
+    @Transactional
+    public ProductDto updateProduct(Long sellerId, Long productId, UpdateProductRequest request) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + productId));
+
+        if (!product.getSeller().getId().equals(sellerId)) {
+            throw new UnauthorizedException("You can only modify products belonging to your own storefront.");
+        }
+
+        if (request.getTitle() != null && !request.getTitle().isBlank()) {
+            product.setTitle(request.getTitle().trim());
+        }
+        if (request.getDescription() != null) {
+            product.setDescription(request.getDescription().trim());
+        }
+        if (request.getPrice() != null) {
+            product.setPrice(request.getPrice());
+        }
+        if (request.getCategory() != null && !request.getCategory().isBlank()) {
+            product.setCategory(request.getCategory().trim());
+        }
+        if (request.getPackageTier() != null) {
+            product.setPackageTier(request.getPackageTier());
+        }
+        if (request.getMaxTransitMinutes() != null) {
+            product.setMaxTransitMinutes(request.getMaxTransitMinutes());
+        }
+        if (request.getPickupAddress() != null && !request.getPickupAddress().isBlank()) {
+            product.setPickupAddress(request.getPickupAddress().trim());
+        }
+        if (request.getPickupLatitude() != null && request.getPickupLongitude() != null) {
+            product.setPickupLocation(GeometryUtils.createPoint(request.getPickupLongitude(), request.getPickupLatitude()));
+        }
+        if (request.getStockQuantity() != null) {
+            product.setStockQuantity(request.getStockQuantity());
+            if (request.getStockQuantity() <= 0) {
+                product.setIsAvailable(false);
+            } else if (request.getIsAvailable() == null) {
+                product.setIsAvailable(true);
+            }
+        }
+        if (request.getLowStockThreshold() != null) {
+            product.setLowStockThreshold(request.getLowStockThreshold());
+        }
+        if (request.getIsAvailable() != null) {
+            product.setIsAvailable(request.getIsAvailable());
+        }
+        if (request.getImageUrl() != null) {
+            product.setImageUrl(request.getImageUrl().isBlank() ? null : request.getImageUrl().trim());
+        }
+        if (request.getGalleryUrls() != null) {
+            String joined = request.getGalleryUrls().stream()
+                    .map(String::trim)
+                    .filter(s -> !s.isBlank())
+                    .collect(Collectors.joining("\n"));
+            product.setGalleryUrls(joined.isBlank() ? null : joined);
+        }
+
+        return ProductDto.fromEntity(productRepository.save(product));
+    }
+
+    @Transactional
+    public ProductDto toggleAvailability(Long sellerId, Long productId, Boolean available) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + productId));
+        if (!product.getSeller().getId().equals(sellerId)) {
+            throw new UnauthorizedException("You can only change availability on your own products.");
+        }
+        boolean targetState = available != null ? available : !Boolean.TRUE.equals(product.getIsAvailable());
+        product.setIsAvailable(targetState);
+        return ProductDto.fromEntity(productRepository.save(product));
+    }
+
+    @Transactional
+    public String deleteOrArchiveProduct(Long sellerId, Long productId) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + productId));
+        if (!product.getSeller().getId().equals(sellerId)) {
+            throw new UnauthorizedException("You can only remove your own products.");
+        }
+
+        boolean hasHistoricalOrders = orderRepository != null && orderRepository.existsByProductId(productId);
+        if (hasHistoricalOrders) {
+            product.setIsAvailable(false);
+            product.setStockQuantity(0);
+            productRepository.save(product);
+            return "Product archived (hidden from marketplace) because historical orders reference this item.";
+        }
+
+        productRepository.delete(product);
+        return "Product deleted permanently.";
     }
 
     @Transactional(readOnly = true)

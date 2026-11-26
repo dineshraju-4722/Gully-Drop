@@ -4,6 +4,7 @@ import com.gullydrop.dto.common.ApiResponse;
 import com.gullydrop.dto.product.CreateProductRequest;
 import com.gullydrop.dto.product.ProductDto;
 import com.gullydrop.dto.product.StorefrontDto;
+import com.gullydrop.dto.product.UpdateProductRequest;
 import com.gullydrop.enums.PackageTier;
 import com.gullydrop.security.UserPrincipal;
 import com.gullydrop.service.ProductService;
@@ -83,5 +84,31 @@ public class ProductController {
     public ResponseEntity<ApiResponse<ProductDto>> getProductById(@PathVariable Long id) {
         ProductDto product = productService.getProductById(id);
         return ResponseEntity.ok(ApiResponse.success(product, "Product details retrieved"));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponse<ProductDto>> updateProduct(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateProductRequest request) {
+        ProductDto updated = productService.updateProduct(principal.getId(), id, request);
+        return ResponseEntity.ok(ApiResponse.success(updated, "Product updated successfully"));
+    }
+
+    @PatchMapping("/{id}/availability")
+    public ResponseEntity<ApiResponse<ProductDto>> toggleAvailability(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long id,
+            @RequestParam(required = false) Boolean available) {
+        ProductDto updated = productService.toggleAvailability(principal.getId(), id, available);
+        return ResponseEntity.ok(ApiResponse.success(updated, "Product availability updated"));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<Map<String, String>>> deleteProduct(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long id) {
+        String message = productService.deleteOrArchiveProduct(principal.getId(), id);
+        return ResponseEntity.ok(ApiResponse.success(Map.of("outcome", message), message));
     }
 }

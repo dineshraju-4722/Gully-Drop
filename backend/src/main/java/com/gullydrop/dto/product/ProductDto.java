@@ -34,6 +34,8 @@ public class ProductDto {
     private String pickupAddress;
     private Boolean isAvailable;
     private Integer stockQuantity;
+    private Integer lowStockThreshold;
+    private Boolean lowStock;
     private String imageUrl;
     private List<String> galleryUrls;
     private BigDecimal averageRating;
@@ -67,6 +69,9 @@ public class ProductDto {
                 .pickupAddress(product.getPickupAddress())
                 .isAvailable(product.getIsAvailable())
                 .stockQuantity(product.getStockQuantity() != null ? product.getStockQuantity() : 25)
+                .lowStockThreshold(product.getLowStockThreshold() != null ? product.getLowStockThreshold() : 5)
+                .lowStock((product.getStockQuantity() != null ? product.getStockQuantity() : 25)
+                        <= (product.getLowStockThreshold() != null ? product.getLowStockThreshold() : 5))
                 .imageUrl(product.getImageUrl())
                 .galleryUrls(new ArrayList<>(gallery))
                 .averageRating(product.getAverageRating() != null ? product.getAverageRating() : BigDecimal.ZERO)

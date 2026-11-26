@@ -53,6 +53,7 @@ class BuyerMarketplaceAndCartUnitTest {
     @Mock private WishlistItemRepository wishlistItemRepository;
     @Mock private RecentlyViewedProductRepository recentlyViewedRepository;
     @Mock private ReviewRepository reviewRepository;
+    @Mock private SellerStoreRepository sellerStoreRepository;
 
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
@@ -84,7 +85,8 @@ class BuyerMarketplaceAndCartUnitTest {
                 wishlistItemRepository, recentlyViewedRepository, savedAddressRepository,
                 reviewRepository, supportTicketRepository, productRepository, orderRepository, userRepository);
 
-        productService = new ProductService(productRepository, userRepository, reviewRepository);
+        productService = new ProductService(
+                productRepository, userRepository, reviewRepository, orderRepository, sellerStoreRepository);
 
         buyer = User.builder().id(10L).fullName("Rahul Buyer").email("b@test.com").roles("BUYER").build();
         sellerA = User.builder().id(20L).fullName("Roastery Koramangala").email("sa@test.com").roles("SELLER").kycStatus(KycStatus.VERIFIED).trustScore(80).build();

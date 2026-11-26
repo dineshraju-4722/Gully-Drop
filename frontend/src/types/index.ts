@@ -58,6 +58,8 @@ export interface ProductDto {
   pickupAddress: string;
   isAvailable: boolean;
   stockQuantity?: number;
+  lowStockThreshold?: number;
+  lowStock?: boolean;
   imageUrl?: string;
   galleryUrls?: string[];
   averageRating?: number;
@@ -77,7 +79,56 @@ export interface StorefrontDto {
   pickupAddress?: string;
   pickupLatitude?: number;
   pickupLongitude?: number;
+  tagline?: string;
+  description?: string;
+  primaryCategory?: string;
+  logoUrl?: string;
+  bannerUrl?: string;
+  openingHours?: string;
+  isOpen?: boolean;
+  onHoliday?: boolean;
+  holidayNote?: string;
   products: ProductDto[];
+}
+
+export interface SellerStoreDto {
+  id: number;
+  sellerId: number;
+  storeName: string;
+  tagline?: string;
+  description?: string;
+  primaryCategory?: string;
+  logoUrl?: string;
+  bannerUrl?: string;
+  addressLine: string;
+  latitude: number;
+  longitude: number;
+  openingHours: string;
+  isOpen: boolean;
+  onHoliday: boolean;
+  holidayNote?: string;
+  updatedAt?: string;
+}
+
+export interface SellerAnalyticsDto {
+  sellerId: number;
+  totalProducts: number;
+  activeProducts: number;
+  lowStockCount: number;
+  totalOrders: number;
+  pendingPickupOrders: number;
+  completedOrders: number;
+  realizedRevenue: number;
+  pendingEscrowRevenue: number;
+  availableWalletBalance: number;
+  ordersByStatus: Record<string, number>;
+  topProducts: {
+    productId: number;
+    title: string;
+    unitsSold: number;
+    grossRevenue: number;
+  }[];
+  lowStockProducts: ProductDto[];
 }
 
 export interface OrderDto {
@@ -109,6 +160,7 @@ export interface OrderDto {
   cancellationReason?: string;
   refundRequested?: boolean;
   refundReason?: string;
+  sellerPrepConfirmed?: boolean;
   createdAt: string;
   updatedAt?: string;
 }

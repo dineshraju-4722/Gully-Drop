@@ -25,5 +25,14 @@ public class StorefrontDto {
     private String pickupAddress;
     private Double pickupLatitude;
     private Double pickupLongitude;
+    private String tagline;
+    private String description;
+    private String primaryCategory;
+    private String logoUrl;
+    private String bannerUrl;
+    private String openingHours;
+    private Boolean isOpen;
+    private Boolean onHoliday;
+    private String holidayNote;
     private List<ProductDto> products;
 }

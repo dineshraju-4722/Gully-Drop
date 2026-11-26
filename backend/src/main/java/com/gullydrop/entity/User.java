@@ -97,4 +97,12 @@ public class User {
     public boolean hasRole(Role role) {
         return getRoleSet().contains(role);
     }
+
+    public void addRole(Role role) {
+        if (role == null) return;
+        Set<Role> updated = getRoleSet();
+        if (updated.add(role)) {
+            setRoleSet(updated);
+        }
+    }
 }

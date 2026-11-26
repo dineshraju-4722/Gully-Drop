@@ -58,7 +58,7 @@ public class SpatialMatchingService {
                 .orElseThrow(() -> new ResourceNotFoundException("Commuter not found: " + commuterId));
 
         if (!commuter.hasRole(Role.COMMUTER)) {
-            commuter.getRoleSet().add(Role.COMMUTER);
+            commuter.addRole(Role.COMMUTER);
             userRepository.save(commuter);
         }
 

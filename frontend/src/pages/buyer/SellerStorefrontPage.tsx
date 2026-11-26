@@ -4,11 +4,11 @@ import { apiClient } from '../../api/client';
 import { ReviewDto, StorefrontDto } from '../../types';
 import { useAuth } from '../../hooks/useAuth';
 import { useCart } from '../../context/CartContext';
-import { CatalogVisual } from '../../components/CatalogVisual';
+import { CatalogVisual, resolveMediaUrl } from '../../components/CatalogVisual';
 import { DeliveryMap } from '../../components/DeliveryMap';
 import { MainLayout } from '../../layouts/MainLayout';
 import { PublicLayout } from '../../layouts/PublicLayout';
-import { Store, ShieldCheck, Star, MapPin, ShoppingCart, ArrowLeft } from 'lucide-react';
+import { Store, ShieldCheck, Star, MapPin, ShoppingCart, ArrowLeft, Clock, AlertTriangle } from 'lucide-react';
 
 export const SellerStorefrontPage: React.FC = () => {
   const { sellerId } = useParams<{ sellerId: string }>();
@@ -67,7 +67,15 @@ export const SellerStorefrontPage: React.FC = () => {
       </Link>
 
       {/* Storefront Hero Banner */}
-      <div className="bg-white border border-[#E2E8E4] rounded-2xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <div className="bg-white border border-[#E2E8E4] rounded-2xl overflow-hidden">
+        {storefront.bannerUrl && (
+          <img
+            src={resolveMediaUrl(storefront.bannerUrl) || ''}
+            alt={storefront.sellerName}
+            className="w-full h-44 object-cover border-b border-[#E2E8E4]"
+          />
+        )}
+        <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div className="lg:col-span-7 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
@@ -78,8 +86,23 @@ export const SellerStorefrontPage: React.FC = () => {
                 <ShieldCheck className="w-4 h-4" /> KYC Approved
               </span>
             )}
+            {storefront.onHoliday ? (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800">
+                <AlertTriangle className="w-3.5 h-3.5" /> On Holiday {storefront.holidayNote ? `— ${storefront.holidayNote}` : ''}
+              </span>
+            ) : storefront.isOpen === false ? (
+              <span className="px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
+                Currently Closed
+              </span>
+            ) : storefront.openingHours ? (
+              <span className="inline-flex items-center gap-1 text-xs text-[#4A5D54]">
+                <Clock className="w-3.5 h-3.5" /> {storefront.openingHours}
+              </span>
+            ) : null}
           </div>
           <h1 className="font-display text-3xl font-bold text-[#0E1F17]">{storefront.sellerName}</h1>
+          {storefront.tagline && <p className="text-sm font-medium text-emerald-800">{storefront.tagline}</p>}
+          {storefront.description && <p className="text-sm text-[#4A5D54]">{storefront.description}</p>}
           {storefront.pickupAddress && (
             <p className="inline-flex items-center gap-1.5 text-sm text-[#4A5D54]">
               <MapPin className="w-4 h-4 text-emerald-700 shrink-0" />
@@ -116,6 +139,7 @@ export const SellerStorefrontPage: React.FC = () => {
               height="210px"
             />
           )}
+        </div>
         </div>
       </div>
 

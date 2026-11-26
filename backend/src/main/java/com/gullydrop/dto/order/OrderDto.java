@@ -44,6 +44,7 @@ public class OrderDto {
     private String cancellationReason;
     private Boolean refundRequested;
     private String refundReason;
+    private Boolean sellerPrepConfirmed;
     private Instant createdAt;
     private Instant updatedAt;
 
@@ -80,6 +81,7 @@ public class OrderDto {
                 .cancellationReason(order.getCancellationReason())
                 .refundRequested(Boolean.TRUE.equals(order.getRefundRequested()))
                 .refundReason(order.getRefundReason())
+                .sellerPrepConfirmed(Boolean.TRUE.equals(order.getSellerPrepConfirmed()))
                 .createdAt(order.getCreatedAt())
                 .updatedAt(order.getUpdatedAt())
                 .build();
