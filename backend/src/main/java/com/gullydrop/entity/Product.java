@@ -77,6 +77,13 @@ public class Product {
     @Builder.Default
     private Integer reviewCount = 0;
 
+    @Column(name = "moderation_status", nullable = false, length = 20)
+    @Builder.Default
+    private String moderationStatus = "APPROVED";
+
+    @Column(name = "moderation_note", length = 500)
+    private String moderationNote;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -104,6 +111,9 @@ public class Product {
         }
         if (reviewCount == null) {
             reviewCount = 0;
+        }
+        if (moderationStatus == null || moderationStatus.isBlank()) {
+            moderationStatus = "APPROVED";
         }
     }
 

@@ -55,6 +55,16 @@ public class User {
     @Builder.Default
     private Integer completedTripsCount = 0;
 
+    @Column(name = "is_suspended", nullable = false)
+    @Builder.Default
+    private Boolean isSuspended = false;
+
+    @Column(name = "suspension_reason", length = 500)
+    private String suspensionReason;
+
+    @Column(name = "kyc_rejection_reason", length = 500)
+    private String kycRejectionReason;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -67,6 +77,9 @@ public class User {
         updatedAt = Instant.now();
         if (roles == null || roles.isBlank()) {
             roles = Role.BUYER.name();
+        }
+        if (isSuspended == null) {
+            isSuspended = false;
         }
     }
 

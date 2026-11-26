@@ -18,13 +18,19 @@ public class UserPrincipal implements UserDetails {
     private final String email;
     private final String password;
     private final Set<Role> roles;
+    private final boolean suspended;
     private final Collection<? extends GrantedAuthority> authorities;
 
     public UserPrincipal(Long id, String email, String password, Set<Role> roles, Collection<? extends GrantedAuthority> authorities) {
+        this(id, email, password, roles, false, authorities);
+    }
+
+    public UserPrincipal(Long id, String email, String password, Set<Role> roles, boolean suspended, Collection<? extends GrantedAuthority> authorities) {
         this.id = id;
         this.email = email;
         this.password = password;
         this.roles = roles;
+        this.suspended = suspended;
         this.authorities = authorities;
     }
 
@@ -39,6 +45,7 @@ public class UserPrincipal implements UserDetails {
                 user.getEmail(),
                 user.getPasswordHash(),
                 roles,
+                Boolean.TRUE.equals(user.getIsSuspended()),
                 authorities
         );
     }
@@ -65,7 +72,7 @@ public class UserPrincipal implements UserDetails {
 
     @Override
     public boolean isAccountNonLocked() {
-        return true;
+        return !suspended;
     }
 
     @Override
@@ -75,6 +82,6 @@ public class UserPrincipal implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return !suspended;
     }
 }

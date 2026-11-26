@@ -117,6 +117,22 @@ public class DataInitializer implements CommandLineRunner {
             createWalletWithBalance(savedCommuter, new BigDecimal("1000.00"));
             log.info("Seeded demo commuter: {}", savedCommuter.getEmail());
         }
+
+        if (!userRepository.existsByEmail("admin@gullydrop.com")) {
+            User admin = User.builder()
+                    .fullName("Priya Platform Admin")
+                    .email("admin@gullydrop.com")
+                    .phone("9876500000")
+                    .passwordHash(passwordEncoder.encode("Password123!"))
+                    .roles("ADMIN,BUYER")
+                    .kycStatus(KycStatus.VERIFIED)
+                    .trustScore(100)
+                    .completedTripsCount(0)
+                    .build();
+            User savedAdmin = userRepository.save(admin);
+            createWalletWithBalance(savedAdmin, new BigDecimal("5000.00"));
+            log.info("Seeded demo admin: {}", savedAdmin.getEmail());
+        }
     }
 
     private void createWalletWithBalance(User user, BigDecimal balance) {

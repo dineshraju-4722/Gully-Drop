@@ -32,6 +32,7 @@ import { OrdersHistoryPage } from './pages/buyer/OrdersHistoryPage';
 import { OrderDetailsPage } from './pages/buyer/OrderDetailsPage';
 import { SellerDashboard } from './pages/SellerDashboard';
 import { CommuterDashboard } from './pages/CommuterDashboard';
+import { AdminDashboard } from './pages/AdminDashboard';
 import { OrderTrackingPage } from './pages/OrderTrackingPage';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { MainLayout } from './layouts/MainLayout';
@@ -45,6 +46,7 @@ const RoleBasedHome: React.FC = () => {
       {activeRole === 'BUYER' && <BuyerDashboard />}
       {activeRole === 'SELLER' && <SellerDashboard />}
       {activeRole === 'COMMUTER' && <CommuterDashboard />}
+      {activeRole === 'ADMIN' && <AdminDashboard />}
     </MainLayout>
   );
 };
@@ -82,6 +84,8 @@ export const App: React.FC = () => {
               <Route path="/orders" element={<ProtectedRoute><OrdersHistoryPage /></ProtectedRoute>} />
               <Route path="/orders/:orderId" element={<ProtectedRoute><OrderDetailsPage /></ProtectedRoute>} />
               <Route path="/seller" element={<ProtectedRoute><MainLayout><SellerDashboard /></MainLayout></ProtectedRoute>} />
+              <Route path="/commuter" element={<ProtectedRoute><MainLayout><CommuterDashboard /></MainLayout></ProtectedRoute>} />
+              <Route path="/admin" element={<ProtectedRoute requiredRole="ADMIN"><MainLayout><AdminDashboard /></MainLayout></ProtectedRoute>} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route

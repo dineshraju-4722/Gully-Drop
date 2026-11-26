@@ -1,5 +1,5 @@
 export type Role = 'BUYER' | 'SELLER' | 'COMMUTER' | 'ADMIN';
-export type KycStatus = 'UNVERIFIED' | 'PENDING' | 'VERIFIED';
+export type KycStatus = 'UNVERIFIED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
 export type PackageTier = 'BACKPACK' | 'TWO_WHEELER_FOOTBOARD' | 'CAR_TRUNK';
 export type TripStatus = 'OPEN' | 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
 export type OrderStatus = 'CREATED' | 'MATCHED' | 'PICKED_UP' | 'IN_TRANSIT' | 'DELIVERED' | 'COMPLETED' | 'CANCELLED';
@@ -14,6 +14,9 @@ export interface UserDto {
   kycDocUrl?: string;
   trustScore: number;
   completedTripsCount: number;
+  isSuspended?: boolean;
+  suspensionReason?: string;
+  kycRejectionReason?: string;
 }
 
 export interface AuthResponse {
@@ -64,6 +67,8 @@ export interface ProductDto {
   galleryUrls?: string[];
   averageRating?: number;
   reviewCount?: number;
+  moderationStatus?: string;
+  moderationNote?: string;
   createdAt: string;
 }
 
@@ -129,6 +134,110 @@ export interface SellerAnalyticsDto {
     grossRevenue: number;
   }[];
   lowStockProducts: ProductDto[];
+}
+
+export interface CommuterVehicleDto {
+  id: number;
+  vehicleType: 'WALK_TRANSIT' | 'BICYCLE' | 'TWO_WHEELER' | 'CAR';
+  modelName: string;
+  registrationNumber?: string;
+  capacityTier: PackageTier;
+  color?: string;
+  isPrimary: boolean;
+  updatedAt?: string;
+}
+
+export interface SavedRouteDto {
+  id: number;
+  routeName: string;
+  originLabel: string;
+  originLatitude: number;
+  originLongitude: number;
+  destinationLabel: string;
+  destinationLatitude: number;
+  destinationLongitude: number;
+  preferredDepartureTime: string;
+  daysOfWeek: string;
+  maxDetourMinutes: number;
+  capacityTier: PackageTier;
+  isActive: boolean;
+  updatedAt?: string;
+}
+
+export interface DeliveryIssueDto {
+  id: number;
+  orderId: number;
+  reporterId: number;
+  reporterName: string;
+  issueType: string;
+  severity: 'LOW' | 'MEDIUM' | 'HIGH';
+  notes: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface CommuterAnalyticsDto {
+  commuterId: number;
+  activeTripsCount: number;
+  activeDeliveriesCount: number;
+  completedDeliveriesCount: number;
+  totalEarnedBounty: number;
+  pendingEscrowBounty: number;
+  availableWalletBalance: number;
+  trustStatus?: TrustStatusDto | null;
+  recentCompletedDeliveries: OrderDto[];
+}
+
+export interface AdminAuditLogDto {
+  id: number;
+  adminId: number;
+  adminName: string;
+  actionType: string;
+  targetEntity: string;
+  targetId?: number;
+  details: string;
+  createdAt: string;
+}
+
+export interface AdminAnalyticsDto {
+  totalUsers: number;
+  suspendedUsers: number;
+  pendingKycCount: number;
+  totalProducts: number;
+  flaggedProducts: number;
+  totalOrders: number;
+  activeOrders: number;
+  completedOrders: number;
+  cancelledOrders: number;
+  totalAvailableBalances: number;
+  totalLockedEscrow: number;
+  totalSettledOrderVolume: number;
+  openDisputesCount: number;
+  openTicketsCount: number;
+  ordersByStatus: Record<string, number>;
+  recentAuditLogs: AdminAuditLogDto[];
+}
+
+export interface AdminDisputeDto {
+  id: number;
+  orderId: number;
+  productTitle: string;
+  openedById: number;
+  openedByName: string;
+  reason: string;
+  description: string;
+  status: string;
+  resolutionNote?: string;
+  resolvedByName?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PlatformSettingDto {
+  settingKey: string;
+  settingValue: string;
+  description?: string;
+  updatedAt: string;
 }
 
 export interface OrderDto {

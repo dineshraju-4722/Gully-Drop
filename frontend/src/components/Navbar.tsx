@@ -31,7 +31,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenWallet, onOpenKyc }) => {
   const { itemCount } = useCart();
   const [addingRole, setAddingRole] = useState(false);
 
-  const availableRoles: Role[] = ['BUYER', 'SELLER', 'COMMUTER'];
+  const baseRoles: Role[] = ['BUYER', 'SELLER', 'COMMUTER'];
+  const availableRoles: Role[] = user?.roles.includes('ADMIN') ? [...baseRoles, 'ADMIN'] : baseRoles;
 
   const handleAddRole = async (roleToAdd: Role) => {
     try {
@@ -54,6 +55,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenWallet, onOpenKyc }) => {
         return 'Deliver & Earn';
       case 'SELLER':
         return 'My Shop';
+      case 'ADMIN':
+        return 'Admin';
       default:
         return role;
     }

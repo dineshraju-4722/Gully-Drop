@@ -111,27 +111,34 @@ export const LoginPage: React.FC = () => {
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
               <span>Quick Demo Autofill:</span>
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-4 gap-2">
               <button
                 type="button"
                 onClick={() => handleQuickDemo('buyer@gullydrop.com', 'Password123!')}
-                className="py-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg transition-colors font-medium text-center"
+                className="py-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg transition-colors font-medium text-center cursor-pointer"
               >
                 Buyer
               </button>
               <button
                 type="button"
                 onClick={() => handleQuickDemo('seller@gullydrop.com', 'Password123!')}
-                className="py-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg transition-colors font-medium text-center"
+                className="py-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg transition-colors font-medium text-center cursor-pointer"
               >
                 Seller
               </button>
               <button
                 type="button"
                 onClick={() => handleQuickDemo('commuter@gullydrop.com', 'Password123!')}
-                className="py-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg transition-colors font-medium text-center"
+                className="py-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg transition-colors font-medium text-center cursor-pointer"
               >
                 Commuter
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickDemo('admin@gullydrop.com', 'Password123!')}
+                className="py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs rounded-lg transition-colors font-medium text-center cursor-pointer"
+              >
+                Admin
               </button>
             </div>
           </div>

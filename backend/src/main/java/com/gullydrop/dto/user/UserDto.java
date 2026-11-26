@@ -23,6 +23,9 @@ public class UserDto {
     private String kycDocUrl;
     private Integer trustScore;
     private Integer completedTripsCount;
+    private Boolean isSuspended;
+    private String suspensionReason;
+    private String kycRejectionReason;
 
     public static UserDto fromEntity(User user) {
         if (user == null) return null;
@@ -35,6 +38,9 @@ public class UserDto {
                 .kycDocUrl(user.getKycDocUrl())
                 .trustScore(user.getTrustScore())
                 .completedTripsCount(user.getCompletedTripsCount())
+                .isSuspended(Boolean.TRUE.equals(user.getIsSuspended()))
+                .suspensionReason(user.getSuspensionReason())
+                .kycRejectionReason(user.getKycRejectionReason())
                 .build();
     }
 

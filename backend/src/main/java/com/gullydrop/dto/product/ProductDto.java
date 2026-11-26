@@ -40,6 +40,8 @@ public class ProductDto {
     private List<String> galleryUrls;
     private BigDecimal averageRating;
     private Integer reviewCount;
+    private String moderationStatus;
+    private String moderationNote;
     private Instant createdAt;
 
     public static ProductDto fromEntity(Product product) {
@@ -76,6 +78,8 @@ public class ProductDto {
                 .galleryUrls(new ArrayList<>(gallery))
                 .averageRating(product.getAverageRating() != null ? product.getAverageRating() : BigDecimal.ZERO)
                 .reviewCount(product.getReviewCount() != null ? product.getReviewCount() : 0)
+                .moderationStatus(product.getModerationStatus() != null ? product.getModerationStatus() : "APPROVED")
+                .moderationNote(product.getModerationNote())
                 .createdAt(product.getCreatedAt())
                 .build();
     }
