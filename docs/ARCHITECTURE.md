@@ -6,7 +6,7 @@ GullyDrop is a crowd-sourced hyperlocal delivery platform connecting local neigh
 
 ```mermaid
 flowchart TB
-    Browser["React 19 + TypeScript SPA<br/>Tailwind CSS 4 + Leaflet + STOMP Client"]
+    Browser["React 19 + JSX SPA<br/>Tailwind CSS 4 + Leaflet + STOMP Client"]
     Nginx["Nginx Reverse Proxy<br/>/api -> :8082 | /ws -> Upgrade | /* -> index.html"]
     FilterChain["Spring Security 6 + Filters<br/>CorrelationIdFilter -> RateLimitingFilter -> JwtAuthenticationFilter"]
     Controllers["REST Controllers & @MessageMapping<br/>Standardized ApiResponse&lt;T&gt; & PageResponse&lt;T&gt;"]
@@ -58,8 +58,8 @@ stateDiagram-v2
 - **Handshake & Frame Security:** `WebSocketConfig` attaches `StompAuthChannelInterceptor` to `configureClientInboundChannel`. Every STOMP `CONNECT` requires a valid Bearer JWT header; suspended accounts are denied immediately. Subscriptions to `/topic/notifications/{userId}` enforce caller ID equality or `ADMIN` role.
 - **Ephemeral Telemetry & OTPs:** `GpsTrackingService` caches commuter coordinates in Redis (10-minute TTL) and broadcasts updates to `/topic/tracking/order/{orderId}`; `DeliveryService` caches plaintext 6-digit OTPs in Redis (24-hour TTL) for authorized buyer/seller display while keeping BCrypt hashes in PostgreSQL and falling back cleanly to bounded local maps if Redis is temporarily unreachable.
 
-## 3. Frontend Architecture (`React 19 + TypeScript + Vite`)
+## 3. Frontend Architecture (`React 19 + JSX + Vite`)
 
-- **Code-Split Routing (`frontend/src/App.tsx`):** Public landing routes load immediately while workspaces (`BuyerDashboard`, `SellerDashboard`, `CommuterDashboard`, `AdminDashboard`), checkout/marketplace views, and secondary pages load lazily via `React.lazy` + `Suspense`, keeping the initial client bundle compact (`dist/assets/index-*.js` at `361.28 kB`, `107.23 kB` gzip).
+- **Code-Split Routing (`frontend/src/App.jsx`):** Public landing routes load immediately while workspaces (`BuyerDashboard`, `SellerDashboard`, `CommuterDashboard`, `AdminDashboard`), checkout/marketplace views, and secondary pages load lazily via `React.lazy` + `Suspense`, keeping the initial client bundle compact (`dist/assets/index-*.js` at `361.28 kB`, `107.23 kB` gzip).
 - **Commercial Visual Language (`DESIGN.md`):** Built around warm limestone surfaces (`#FAFBF9`), deep slate ink (`#0E1F17`), hairline borders (`#E2E8E4`), calibrated emerald CTAs (`#059669` / `#047857`), accessible `aria-live="polite"` notifications (`ToastContext`), skeleton loaders, and destructive `ConfirmModal` dialogs.
-- **Interactive Maps (`DeliveryMap.tsx`, `AddressMapPicker.tsx`):** Isolated Leaflet containers (`z-0`, `scrollWheelZoom={false}` where embedded) render PostGIS route corridors, store pickups, buyer drop markers, and live WebSocket + browser `navigator.geolocation` commuter coordinates.
+- **Interactive Maps (`DeliveryMap.jsx`, `AddressMapPicker.jsx`):** Isolated Leaflet containers (`z-0`, `scrollWheelZoom={false}` where embedded) render PostGIS route corridors, store pickups, buyer drop markers, and live WebSocket + browser `navigator.geolocation` commuter coordinates.

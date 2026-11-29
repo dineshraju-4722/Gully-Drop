@@ -84,10 +84,10 @@
   cd backend
   ./gradlew test --tests com.gullydrop.integration.PostgisEscrowIntegrationTest
   ```
-- **Frontend Vitest, Type Check & Code-Split Production Build:**
+- **Frontend Vitest & Code-Split Production Build:**
   ```bash
   cd frontend
-  npm test && npx tsc --noEmit && npm run build
+  npm test && npm run build
   ```
 
 ---
@@ -110,9 +110,10 @@ GullyDrop/
 │       └── test/java/com/gullydrop/ # JUnit 5, @WebMvcTest & Testcontainers PostGIS suites
 └── frontend/
     ├── Dockerfile & nginx.conf     # Multi-stage Vite + Nginx reverse proxy & security headers
-    ├── e2e/ & playwright.config.ts # Playwright E2E smoke specs
+    ├── jsconfig.json               # JSX/ESNext IDE resolution config
+    ├── e2e/ & playwright.config.js # Playwright E2E smoke specs
     └── src/
-        ├── __tests__/              # Vitest + Testing Library unit & component suite
+        ├── __tests__/              # Vitest + Testing Library unit & component suite (JSX)
         ├── components/, layouts/   # Commercial UI system, maps, modals & role layouts
         ├── context/, hooks/, api/  # Auth, Cart, Wallet, Toast & Axios JWT interceptors
         └── pages/                  # Lazy-loaded public, buyer, seller, commuter, tracking & admin views

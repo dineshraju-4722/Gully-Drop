@@ -11,8 +11,8 @@ GullyDrop uses a multi-layer testing pyramid separating fast non-Docker JVM unit
 | **Backend Domain & Controller Suites** | `BuyerMarketplaceAndCartUnitTest`, `SellerPortalUnitTest`, `CommuterPortalUnitTest`, `AdminGovernanceUnitAndSecurityTest`, `SharedPlatformUnitTest`, `PublicControllerTest`, `ApiContractStandardizationTest`, `CoreArchitectureUnitTest`, `ChatServiceTest`, `FileSystemStorageServiceTest`, `WebSocketTrackingTest` | Multi-seller cart grouping & escrow math, inventory & storefront logic, vehicle/route CRUD, suspension & audit trail, password reset tokens & notifications, `ApiResponse<T>` error mapping, storage traversal security, STOMP tracking (39 tests) | JVM only |
 | **PostGIS & Flyway End-to-End Integration** | `PostgisEscrowIntegrationTest` | Real PostgreSQL 16 + PostGIS 3.4 container (`postgis/postgis:16-3.4-alpine`), Flyway `V1`–`V8`, multi-seller cart escrow lock, native `ST_DWithin` 3,000m matching, dual-OTP handoffs & settlement (`@Testcontainers(disabledWithoutDocker = true)`) | Docker Engine |
 | **Legacy DB-Backed Service Suites** | `EntityPersistenceTest`, `AuthServiceTest`, `OrderServiceTest`, `EscrowServiceTest`, `WalletServiceTest`, `DeliveryHandoffTest`, `SpatialCorridorMatchingTest`, `OrderAssignmentTest`, `GpsTrackingServiceTest`, `OsrmRoutingServiceTest`, `UserServiceTest`, `TrustServiceTest` | Direct integration suites configured against local PostgreSQL (`localhost:5433/gullydrop`) | Running Postgres/Redis (`docker compose up -d`) |
-| **Frontend Unit & UI Tests** | `frontend/src/__tests__/AppPublicAndBuyer.test.tsx` | Commercial `HomePage` rendering, `DeliveryFeeEstimator` payload & routing disclosure, `FaqPage` search filtering, `ProtectedRoute` redirect & `403 ForbiddenPage`, `ConfirmModal` actions (5 tests) | Node.js / Vitest + jsdom |
-| **Frontend End-to-End Smoke** | `frontend/e2e/gullydrop.spec.ts` | Browser walkthrough across `/`, `/estimator` tier toggle, and unauthenticated `/admin` redirect | Running stack + Playwright browsers |
+| **Frontend Unit & UI Tests** | `frontend/src/__tests__/AppPublicAndBuyer.test.jsx` | Commercial `HomePage` rendering, `DeliveryFeeEstimator` payload & routing disclosure, `FaqPage` search filtering, `ProtectedRoute` redirect & `403 ForbiddenPage`, `ConfirmModal` actions (5 tests) | Node.js / Vitest + jsdom |
+| **Frontend End-to-End Smoke** | `frontend/e2e/gullydrop.spec.js` | Browser walkthrough across `/`, `/estimator` tier toggle, and unauthenticated `/admin` redirect | Running stack + Playwright browsers |
 
 ---
 
@@ -45,11 +45,10 @@ cd backend
 ./gradlew test --tests com.gullydrop.integration.PostgisEscrowIntegrationTest
 ```
 
-### Frontend Tests, Type Checking & Code-Split Build
+### Frontend Tests & Code-Split Vite Build
 ```bash
 cd frontend
 npm test
-npx tsc --noEmit
 npm run build
 ```
 
@@ -57,4 +56,4 @@ npm run build
 GitHub Actions runs three automated jobs on every push/PR to `main`/`master`:
 1. `backend-tests` (JDK 21 Temurin): compiles and runs unit & `@WebMvcTest` suites.
 2. `backend-integration`: executes `PostgisEscrowIntegrationTest` against Testcontainers PostGIS on Ubuntu runners with Docker available.
-3. `frontend-ci` (Node 22): executes `npm ci`, `npx tsc --noEmit`, `npm test`, and `npm run build`.
+3. `frontend-ci` (Node 22): executes `npm ci`, `npm test`, and `npm run build`.
