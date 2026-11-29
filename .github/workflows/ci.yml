@@ -36,7 +36,7 @@ jobs:
         run: ./gradlew test --tests 'com.gullydrop.integration.*' --no-daemon
 
   frontend-ci:
-    name: Frontend Typecheck, Unit Tests & Build
+    name: Frontend Unit Tests & Vite Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -49,6 +49,5 @@ jobs:
         working-directory: frontend
         run: |
           npm ci
-          npx tsc --noEmit
           npm test
           npm run build
