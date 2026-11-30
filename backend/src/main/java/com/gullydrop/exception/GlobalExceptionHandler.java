@@ -8,7 +8,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AccountStatusException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -48,6 +50,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleBadCredentials(BadCredentialsException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(ApiResponse.error("Invalid email or password", "INVALID_CREDENTIALS"));
+    }
+
+    @ExceptionHandler(AccountStatusException.class)
+    public ResponseEntity<ApiResponse<Void>> handleAccountStatus(AccountStatusException ex) {
+        HttpStatus status = (ex instanceof LockedException) ? HttpStatus.LOCKED : HttpStatus.FORBIDDEN;
+        return ResponseEntity.status(status)
+                .body(ApiResponse.error("This account is suspended or inactive. Contact platform support.", "ACCOUNT_SUSPENDED"));
     }
 
     @ExceptionHandler({AccessDeniedException.class, SecurityException.class})

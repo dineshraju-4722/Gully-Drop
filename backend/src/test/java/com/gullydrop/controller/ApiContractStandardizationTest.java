@@ -15,6 +15,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -122,5 +123,16 @@ class ApiContractStandardizationTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.errorCode").value("CONFLICT"));
+    }
+
+    @Test
+    @DisplayName("GlobalExceptionHandler maps LockedException for suspended accounts to HTTP 423 ACCOUNT_SUSPENDED")
+    void testSuspendedAccountLockedExceptionResponse() throws Exception {
+        when(chatService.getOrderMessages(8L, 1L)).thenThrow(new LockedException("User account is locked"));
+
+        chatMockMvc.perform(get("/api/orders/8/chat"))
+                .andExpect(status().isLocked())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.errorCode").value("ACCOUNT_SUSPENDED"));
     }
 }
