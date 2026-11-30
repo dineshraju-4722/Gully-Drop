@@ -22,6 +22,11 @@ public class TripDto {
     private Double originLongitude;
     private Double destinationLatitude;
     private Double destinationLongitude;
+    private String originAddress;
+    private String destinationAddress;
+    private Double routeDistanceKm;
+    private Double routeDurationMinutes;
+    private String routingSource;
     private Instant departureTime;
     private Integer maxDetourMinutes;
     private PackageTier availableCapacityTier;
@@ -38,6 +43,11 @@ public class TripDto {
                 .originLongitude(trip.getOriginPoint() != null ? trip.getOriginPoint().getX() : null)
                 .destinationLatitude(trip.getDestinationPoint() != null ? trip.getDestinationPoint().getY() : null)
                 .destinationLongitude(trip.getDestinationPoint() != null ? trip.getDestinationPoint().getX() : null)
+                .originAddress(trip.getOriginAddress())
+                .destinationAddress(trip.getDestinationAddress())
+                .routeDistanceKm(trip.getRouteDistanceKm())
+                .routeDurationMinutes(trip.getRouteDurationMinutes())
+                .routingSource(trip.getRoutingSource())
                 .departureTime(trip.getDepartureTime())
                 .maxDetourMinutes(trip.getMaxDetourMinutes())
                 .availableCapacityTier(trip.getAvailableCapacityTier())

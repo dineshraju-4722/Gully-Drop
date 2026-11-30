@@ -35,6 +35,21 @@ public class CommuterTrip {
     @Column(name = "route_path", columnDefinition = "GEOMETRY(LineString, 4326)", nullable = false)
     private LineString routePath;
 
+    @Column(name = "origin_address", length = 255)
+    private String originAddress;
+
+    @Column(name = "destination_address", length = 255)
+    private String destinationAddress;
+
+    @Column(name = "route_distance_km")
+    private Double routeDistanceKm;
+
+    @Column(name = "route_duration_minutes")
+    private Double routeDurationMinutes;
+
+    @Column(name = "routing_source", length = 40)
+    private String routingSource;
+
     @Column(name = "departure_time", nullable = false)
     private Instant departureTime;
 

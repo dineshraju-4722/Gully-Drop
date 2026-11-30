@@ -5,6 +5,8 @@ import com.gullydrop.dto.order.OrderDto;
 import com.gullydrop.dto.routing.RouteResponse;
 import com.gullydrop.dto.trip.PublishTripRequest;
 import com.gullydrop.dto.trip.TripDto;
+import com.gullydrop.dto.trip.TripRoutePreviewRequest;
+import com.gullydrop.dto.trip.TripRoutePreviewResponse;
 import com.gullydrop.entity.CommuterTrip;
 import com.gullydrop.entity.Order;
 import com.gullydrop.entity.User;
@@ -53,8 +55,51 @@ public class SpatialMatchingService {
         this.defaultCorridorMeters = defaultCorridorMeters;
     }
 
+    private static final double MIN_TRIP_SEPARATION_METERS = 100.0;
+
+    @Transactional(readOnly = true)
+    public TripRoutePreviewResponse previewRoute(TripRoutePreviewRequest request) {
+        validateCoordinates(
+                request.getOriginLatitude(),
+                request.getOriginLongitude(),
+                request.getDestinationLatitude(),
+                request.getDestinationLongitude());
+
+        Point origin = GeometryUtils.createPoint(request.getOriginLongitude(), request.getOriginLatitude());
+        Point destination = GeometryUtils.createPoint(request.getDestinationLongitude(), request.getDestinationLatitude());
+
+        RouteResponse route = osrmRoutingService.calculateRoute(origin, destination);
+        boolean verified = "OSRM_LIVE".equals(route.getRoutingSource());
+        double distanceKm = Math.round((route.getDistanceMeters() / 1000.0) * 100.0) / 100.0;
+        double durationMinutes = Math.max(1.0, Math.round(route.getDurationMinutes() * 10.0) / 10.0);
+
+        List<double[]> coords = route.getCoordinates().stream()
+                .map(c -> new double[]{c.y, c.x})
+                .toList();
+
+        String note = verified
+                ? "Verified road route from OSRM driving network."
+                : "OSRM routing server unavailable; showing estimated urban road distance/time heuristic.";
+
+        return TripRoutePreviewResponse.builder()
+                .distanceKm(distanceKm)
+                .estimatedDurationMinutes(durationMinutes)
+                .routingSource(route.getRoutingSource())
+                .verifiedRoute(verified)
+                .routingNote(note)
+                .corridorRadiusMeters((int) Math.round(defaultCorridorMeters))
+                .routeCoordinates(coords)
+                .build();
+    }
+
     @Transactional
     public TripDto publishTrip(Long commuterId, PublishTripRequest request) {
+        validateCoordinates(
+                request.getOriginLatitude(),
+                request.getOriginLongitude(),
+                request.getDestinationLatitude(),
+                request.getDestinationLongitude());
+
         User commuter = userRepository.findById(commuterId)
                 .orElseThrow(() -> new ResourceNotFoundException("Commuter not found: " + commuterId));
 
@@ -63,17 +108,30 @@ public class SpatialMatchingService {
             userRepository.save(commuter);
         }
 
+        // Preserve (longitude, latitude) coordinate ordering for JTS & PostGIS SRID 4326
         Point origin = GeometryUtils.createPoint(request.getOriginLongitude(), request.getOriginLatitude());
         Point destination = GeometryUtils.createPoint(request.getDestinationLongitude(), request.getDestinationLatitude());
 
-        // Calculate real OSRM driving route
+        // Calculate OSRM driving route (or disclosed fallback)
         RouteResponse route = osrmRoutingService.calculateRoute(origin, destination);
+        if (request.isRequireVerifiedRoute() && !"OSRM_LIVE".equals(route.getRoutingSource())) {
+            throw new BadRequestException(
+                    "Verified OSRM road route is unavailable right now. Disable strict route verification or try again shortly.");
+        }
+
+        double distanceKm = Math.round((route.getDistanceMeters() / 1000.0) * 100.0) / 100.0;
+        double durationMinutes = Math.max(1.0, Math.round(route.getDurationMinutes() * 10.0) / 10.0);
 
         CommuterTrip trip = CommuterTrip.builder()
                 .commuter(commuter)
                 .originPoint(origin)
                 .destinationPoint(destination)
                 .routePath(route.getRouteLineString())
+                .originAddress(trimToNull(request.getOriginAddress()))
+                .destinationAddress(trimToNull(request.getDestinationAddress()))
+                .routeDistanceKm(distanceKm)
+                .routeDurationMinutes(durationMinutes)
+                .routingSource(route.getRoutingSource())
                 .departureTime(request.getDepartureTime())
                 .maxDetourMinutes(request.getMaxDetourMinutes() != null ? request.getMaxDetourMinutes() : 15)
                 .availableCapacityTier(request.getAvailableCapacityTier())
@@ -82,6 +140,28 @@ public class SpatialMatchingService {
 
         trip = commuterTripRepository.save(trip);
         return TripDto.fromEntity(trip);
+    }
+
+    private void validateCoordinates(Double originLat, Double originLng, Double destLat, Double destLng) {
+        if (originLat == null || originLng == null || destLat == null || destLng == null
+                || !Double.isFinite(originLat) || !Double.isFinite(originLng)
+                || !Double.isFinite(destLat) || !Double.isFinite(destLng)) {
+            throw new BadRequestException("Valid starting location and destination coordinates are required.");
+        }
+        if (originLat < -90.0 || originLat > 90.0 || destLat < -90.0 || destLat > 90.0
+                || originLng < -180.0 || originLng > 180.0 || destLng < -180.0 || destLng > 180.0) {
+            throw new BadRequestException("Coordinates exceed valid WGS 84 bounds.");
+        }
+        double separationMeters = GeometryUtils.haversineMeters(originLat, originLng, destLat, destLng);
+        if (separationMeters < MIN_TRIP_SEPARATION_METERS) {
+            throw new BadRequestException("Starting location and destination must be at least 100 meters apart.");
+        }
+    }
+
+    private String trimToNull(String value) {
+        if (value == null) return null;
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed.substring(0, Math.min(255, trimmed.length()));
     }
 
     @Transactional(readOnly = true)

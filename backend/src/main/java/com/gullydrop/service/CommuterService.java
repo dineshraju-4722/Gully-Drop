@@ -164,6 +164,8 @@ public class CommuterService {
                 .originLongitude(route.getOriginLongitude())
                 .destinationLatitude(route.getDestinationLatitude())
                 .destinationLongitude(route.getDestinationLongitude())
+                .originAddress(route.getOriginLabel())
+                .destinationAddress(route.getDestinationLabel())
                 .departureTime(departureOverride != null ? departureOverride : Instant.now().plusSeconds(900))
                 .maxDetourMinutes(route.getMaxDetourMinutes())
                 .availableCapacityTier(route.getCapacityTier())

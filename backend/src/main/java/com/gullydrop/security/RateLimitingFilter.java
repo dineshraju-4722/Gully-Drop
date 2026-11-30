@@ -67,7 +67,8 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         return "/api/auth/login".equals(path)
                 || "/api/auth/register".equals(path)
                 || "/api/auth/forgot-password".equals(path)
-                || "/api/public/contact".equals(path);
+                || "/api/public/contact".equals(path)
+                || "/api/geocoding/search".equals(path);
     }
 
     private String resolveClientIp(HttpServletRequest request) {

@@ -5,6 +5,8 @@ import com.gullydrop.dto.matching.MatchedOrderDto;
 import com.gullydrop.dto.order.OrderDto;
 import com.gullydrop.dto.trip.PublishTripRequest;
 import com.gullydrop.dto.trip.TripDto;
+import com.gullydrop.dto.trip.TripRoutePreviewRequest;
+import com.gullydrop.dto.trip.TripRoutePreviewResponse;
 import com.gullydrop.enums.TripStatus;
 import com.gullydrop.security.UserPrincipal;
 import com.gullydrop.service.SpatialMatchingService;
@@ -24,6 +26,14 @@ public class TripController {
 
     public TripController(SpatialMatchingService spatialMatchingService) {
         this.spatialMatchingService = spatialMatchingService;
+    }
+
+    @PostMapping("/preview")
+    public ResponseEntity<ApiResponse<TripRoutePreviewResponse>> previewTripRoute(
+            @Valid @RequestBody TripRoutePreviewRequest request) {
+        return ResponseEntity.ok(ApiResponse.success(
+                spatialMatchingService.previewRoute(request),
+                "Commute route preview calculated"));
     }
 
     @PostMapping
