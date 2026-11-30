@@ -17,6 +17,7 @@ import com.gullydrop.repository.OrderRepository;
 import com.gullydrop.repository.ProductRepository;
 import com.gullydrop.repository.SellerStoreRepository;
 import com.gullydrop.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +33,12 @@ public class SellerService {
     private final OrderRepository orderRepository;
     private final UserRepository userRepository;
     private final WalletService walletService;
+    private NotificationService notificationService;
+
+    @Autowired(required = false)
+    public void setNotificationService(NotificationService notificationService) {
+        this.notificationService = notificationService;
+    }
 
     public SellerService(SellerStoreRepository storeRepository,
                          ProductRepository productRepository,
@@ -109,7 +116,26 @@ public class SellerService {
             throw new UnauthorizedException("You can only prepare orders belonging to your storefront.");
         }
         order.setSellerPrepConfirmed(true);
-        return OrderDto.fromEntity(orderRepository.save(order));
+        Order saved = orderRepository.save(order);
+        if (notificationService != null) {
+            notificationService.dispatchSafely(
+                    saved.getBuyer().getId(),
+                    "ORDER_UPDATE",
+                    "Order #" + saved.getId() + " ready for pickup",
+                    "Seller confirmed \"" + saved.getProduct().getTitle() + "\" is packed and ready.",
+                    "/orders/" + saved.getId()
+            );
+            if (saved.getCommuter() != null) {
+                notificationService.dispatchSafely(
+                        saved.getCommuter().getId(),
+                        "ORDER_UPDATE",
+                        "Order #" + saved.getId() + " ready at storefront",
+                        "Seller counter confirmed pickup readiness.",
+                        "/commuter"
+                );
+            }
+        }
+        return OrderDto.fromEntity(saved);
     }
 
     @Transactional

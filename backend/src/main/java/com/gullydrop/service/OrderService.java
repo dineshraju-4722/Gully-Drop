@@ -48,18 +48,24 @@ public class OrderService {
     private final WalletLedgerRepository walletLedgerRepository;
     private final SupportTicketRepository supportTicketRepository;
     private final SecureRandom secureRandom = new SecureRandom();
+    private NotificationService notificationService;
+
+    @Autowired(required = false)
+    public void setNotificationService(NotificationService notificationService) {
+        this.notificationService = notificationService;
+    }
 
     @Autowired
     public OrderService(OrderRepository orderRepository,
-                        ProductRepository productRepository,
-                        UserRepository userRepository,
-                        CommuterTripRepository commuterTripRepository,
-                        EscrowService escrowService,
-                        UserService userService,
-                        @Lazy DeliveryService deliveryService,
-                        PasswordEncoder passwordEncoder,
-                        WalletLedgerRepository walletLedgerRepository,
-                        SupportTicketRepository supportTicketRepository) {
+            ProductRepository productRepository,
+            UserRepository userRepository,
+            CommuterTripRepository commuterTripRepository,
+            EscrowService escrowService,
+            UserService userService,
+            @Lazy DeliveryService deliveryService,
+            PasswordEncoder passwordEncoder,
+            WalletLedgerRepository walletLedgerRepository,
+            SupportTicketRepository supportTicketRepository) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.userRepository = userRepository;
@@ -91,7 +97,8 @@ public class OrderService {
         int qty = (request.getQuantity() != null && request.getQuantity() > 0) ? request.getQuantity() : 1;
         if (product.getStockQuantity() != null) {
             if (product.getStockQuantity() < qty) {
-                throw new BadRequestException("Only " + product.getStockQuantity() + " unit(s) available for " + product.getTitle());
+                throw new BadRequestException(
+                        "Only " + product.getStockQuantity() + " unit(s) available for " + product.getTitle());
             }
             int remaining = product.getStockQuantity() - qty;
             product.setStockQuantity(remaining);
@@ -133,6 +140,16 @@ public class OrderService {
         // Lock payment atomically in escrow
         escrowService.lockOrderPayment(order);
 
+        if (notificationService != null) {
+            notificationService.dispatchSafely(
+                    product.getSeller().getId(),
+                    "ORDER_UPDATE",
+                    "New order #" + order.getId() + " placed",
+                    buyer.getFullName() + " ordered \"" + product.getTitle() + "\".",
+                    "/seller"
+            );
+        }
+
         return OrderDto.fromEntity(order);
     }
 
@@ -145,7 +162,8 @@ public class OrderService {
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + orderId));
 
         if (order.getStatus() != OrderStatus.CREATED) {
-            throw new BadRequestException("Order #" + orderId + " cannot be accepted. Current status: " + order.getStatus());
+            throw new BadRequestException(
+                    "Order #" + orderId + " cannot be accepted. Current status: " + order.getStatus());
         }
 
         if (order.getBuyer().getId().equals(commuterId) || order.getSeller().getId().equals(commuterId)) {
@@ -168,6 +186,23 @@ public class OrderService {
         order.setTrip(trip);
         order.setStatus(OrderStatus.MATCHED);
         order = orderRepository.save(order);
+
+        if (notificationService != null) {
+            notificationService.dispatchSafely(
+                    order.getBuyer().getId(),
+                    "ORDER_UPDATE",
+                    "Commuter assigned to Order #" + order.getId(),
+                    commuter.getFullName() + " accepted your delivery.",
+                    "/tracking/" + order.getId()
+            );
+            notificationService.dispatchSafely(
+                    order.getSeller().getId(),
+                    "ORDER_UPDATE",
+                    "Commuter en route for Order #" + order.getId(),
+                    commuter.getFullName() + " matched for pickup of \"" + order.getProduct().getTitle() + "\".",
+                    "/seller"
+            );
+        }
 
         return OrderDto.fromEntity(order);
     }
@@ -198,7 +233,8 @@ public class OrderService {
         validateParticipant(userId, order);
 
         if (order.getStatus() != OrderStatus.CREATED && order.getStatus() != OrderStatus.MATCHED) {
-            throw new BadRequestException("Cannot cancel order in status: " + order.getStatus() + ". Only CREATED or MATCHED orders may be cancelled.");
+            throw new BadRequestException("Cannot cancel order in status: " + order.getStatus()
+                    + ". Only CREATED or MATCHED orders may be cancelled.");
         }
 
         escrowService.refundOrderPayment(orderId);
@@ -217,6 +253,23 @@ public class OrderService {
             order = orderRepository.save(order);
         }
 
+        if (notificationService != null) {
+            notificationService.dispatchSafely(
+                    order.getBuyer().getId(),
+                    "ESCROW_EVENT",
+                    "Order #" + orderId + " cancelled & refunded",
+                    "Full escrow payment was released back to your wallet.",
+                    "/wallet"
+            );
+            notificationService.dispatchSafely(
+                    order.getSeller().getId(),
+                    "ORDER_UPDATE",
+                    "Order #" + orderId + " cancelled",
+                    "Order was cancelled before pickup; inventory stock has been restored.",
+                    "/seller"
+            );
+        }
+
         return OrderDto.fromEntity(order);
     }
 
@@ -229,7 +282,8 @@ public class OrderService {
             throw new UnauthorizedException("Only the buyer of order #" + orderId + " may request a refund.");
         }
         if (order.getStatus() == OrderStatus.CREATED || order.getStatus() == OrderStatus.MATCHED) {
-            throw new BadRequestException("Order #" + orderId + " has not been picked up yet; cancel directly to unlock escrow immediately.");
+            throw new BadRequestException(
+                    "Order #" + orderId + " has not been picked up yet; cancel directly to unlock escrow immediately.");
         }
         if (order.getStatus() == OrderStatus.CANCELLED) {
             throw new BadRequestException("Order #" + orderId + " is already cancelled and refunded.");
@@ -313,7 +367,8 @@ public class OrderService {
                 org.springframework.data.domain.PageRequest.of(
                         safePage,
                         safeSize,
-                        org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt")));
+                        org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC,
+                                "createdAt")));
         return com.gullydrop.dto.common.PageResponse.fromPage(
                 pg,
                 pg.getContent().stream().map(OrderDto::fromEntity).toList());
@@ -375,7 +430,8 @@ public class OrderService {
                     throw new BadRequestException("Illegal transition from " + current + " to " + target);
                 }
             }
-            case COMPLETED, CANCELLED -> throw new BadRequestException("Cannot transition from terminal state " + current);
+            case COMPLETED, CANCELLED ->
+                throw new BadRequestException("Cannot transition from terminal state " + current);
         }
     }
 

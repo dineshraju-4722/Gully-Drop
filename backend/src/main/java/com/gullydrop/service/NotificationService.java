@@ -9,6 +9,8 @@ import com.gullydrop.exception.ResourceNotFoundException;
 import com.gullydrop.repository.NotificationPreferenceRepository;
 import com.gullydrop.repository.NotificationRepository;
 import com.gullydrop.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +19,8 @@ import java.util.List;
 
 @Service
 public class NotificationService {
+
+    private static final Logger log = LoggerFactory.getLogger(NotificationService.class);
 
     private final NotificationRepository notificationRepository;
     private final NotificationPreferenceRepository preferenceRepository;
@@ -60,6 +64,20 @@ public class NotificationService {
             messagingTemplate.convertAndSend("/topic/notifications/" + userId, dto);
         }
         return dto;
+    }
+
+    /**
+     * Dispatches a persistent notification + real-time STOMP alert without breaking core workflow transactions.
+     */
+    public void dispatchSafely(Long userId, String type, String title, String message, String linkUrl) {
+        if (userId == null) {
+            return;
+        }
+        try {
+            createAndDispatch(userId, type, title, message, linkUrl);
+        } catch (Exception ex) {
+            log.warn("Failed to dispatch notification to user {}: {}", userId, ex.getMessage());
+        }
     }
 
     @Transactional(readOnly = true)

@@ -21,6 +21,7 @@ import com.gullydrop.repository.OrderRepository;
 import com.gullydrop.repository.UserRepository;
 import com.gullydrop.spatial.GeometryUtils;
 import org.locationtech.jts.geom.Point;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -39,6 +40,12 @@ public class SpatialMatchingService {
     private final OsrmRoutingService osrmRoutingService;
     private final UserService userService;
     private final double defaultCorridorMeters;
+    private NotificationService notificationService;
+
+    @Autowired(required = false)
+    public void setNotificationService(NotificationService notificationService) {
+        this.notificationService = notificationService;
+    }
 
     public SpatialMatchingService(
             CommuterTripRepository commuterTripRepository,
@@ -272,6 +279,22 @@ public class SpatialMatchingService {
         }
 
         Order updatedOrder = orderRepository.findById(orderId).orElseThrow();
+        if (notificationService != null) {
+            notificationService.dispatchSafely(
+                    updatedOrder.getBuyer().getId(),
+                    "ORDER_UPDATE",
+                    "Commuter matched to Order #" + updatedOrder.getId(),
+                    commuter.getFullName() + " accepted your corridor parcel delivery.",
+                    "/tracking/" + updatedOrder.getId()
+            );
+            notificationService.dispatchSafely(
+                    updatedOrder.getSeller().getId(),
+                    "ORDER_UPDATE",
+                    "Commuter assigned to Order #" + updatedOrder.getId(),
+                    commuter.getFullName() + " will pick up \"" + updatedOrder.getProduct().getTitle() + "\".",
+                    "/seller"
+            );
+        }
         return OrderDto.fromEntity(updatedOrder);
     }
 

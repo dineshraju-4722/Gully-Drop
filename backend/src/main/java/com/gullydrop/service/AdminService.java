@@ -14,6 +14,7 @@ import com.gullydrop.enums.TicketStatus;
 import com.gullydrop.exception.BadRequestException;
 import com.gullydrop.exception.ResourceNotFoundException;
 import com.gullydrop.repository.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +35,12 @@ public class AdminService {
     private final AdminAuditLogRepository auditLogRepository;
     private final PlatformSettingRepository settingRepository;
     private final EscrowService escrowService;
+    private NotificationService notificationService;
+
+    @Autowired(required = false)
+    public void setNotificationService(NotificationService notificationService) {
+        this.notificationService = notificationService;
+    }
 
     public AdminService(UserRepository userRepository,
                         ProductRepository productRepository,
@@ -176,6 +183,15 @@ public class AdminService {
 
         recordAudit(adminId, "KYC_APPROVED", "USER", targetUserId,
                 "Approved KYC verification for " + target.getEmail());
+        if (notificationService != null) {
+            notificationService.dispatchSafely(
+                    targetUserId,
+                    "SYSTEM_ALERT",
+                    "KYC verification approved",
+                    "Your identity documents were approved. Higher trust and commuter matching limits unlocked.",
+                    "/profile"
+            );
+        }
         return UserDto.fromEntity(target);
     }
 
@@ -189,6 +205,15 @@ public class AdminService {
 
         recordAudit(adminId, "KYC_REJECTED", "USER", targetUserId,
                 "Rejected KYC for " + target.getEmail() + ": " + reason.trim());
+        if (notificationService != null) {
+            notificationService.dispatchSafely(
+                    targetUserId,
+                    "SYSTEM_ALERT",
+                    "KYC verification rejected",
+                    "Reason: " + reason.trim(),
+                    "/profile"
+            );
+        }
         return UserDto.fromEntity(target);
     }
 
@@ -298,6 +323,23 @@ public class AdminService {
 
         recordAudit(adminId, "DISPUTE_RESOLVED", "DISPUTE", disputeId,
                 "Resolved dispute #" + disputeId + " as " + req.getStatus() + ": " + req.getResolutionNote());
+        if (notificationService != null) {
+            Order ord = dispute.getOrder();
+            notificationService.dispatchSafely(
+                    ord.getBuyer().getId(),
+                    "ESCROW_EVENT",
+                    "Dispute #" + disputeId + " resolved (" + req.getStatus() + ")",
+                    req.getResolutionNote().trim(),
+                    "/orders/" + ord.getId()
+            );
+            notificationService.dispatchSafely(
+                    ord.getSeller().getId(),
+                    "ESCROW_EVENT",
+                    "Dispute #" + disputeId + " resolved (" + req.getStatus() + ")",
+                    req.getResolutionNote().trim(),
+                    "/seller"
+            );
+        }
         return AdminDisputeDto.fromEntity(dispute);
     }
 
@@ -318,6 +360,17 @@ public class AdminService {
 
         recordAudit(adminId, "TICKET_UPDATED", "TICKET", ticketId,
                 "Updated support ticket #" + ticketId + " -> " + req.getStatus());
+        if (notificationService != null && ticket.getUser() != null) {
+            notificationService.dispatchSafely(
+                    ticket.getUser().getId(),
+                    "SYSTEM_ALERT",
+                    "Support ticket #" + ticketId + " -> " + req.getStatus(),
+                    req.getResolutionNote() != null && !req.getResolutionNote().isBlank()
+                            ? req.getResolutionNote().trim()
+                            : "Platform team updated your support ticket.",
+                    "/orders/history"
+            );
+        }
         return SupportTicketDto.fromEntity(ticket);
     }
 

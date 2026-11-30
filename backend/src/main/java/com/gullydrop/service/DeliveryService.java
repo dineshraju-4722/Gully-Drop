@@ -36,6 +36,12 @@ public class DeliveryService {
     // Resilient fallback storage
     private final Map<String, String> localOtpCache = new ConcurrentHashMap<>();
     private final Map<String, Integer> localAttemptCache = new ConcurrentHashMap<>();
+    private NotificationService notificationService;
+
+    @Autowired(required = false)
+    public void setNotificationService(NotificationService notificationService) {
+        this.notificationService = notificationService;
+    }
 
     public DeliveryService(OrderRepository orderRepository,
                            UserRepository userRepository,
@@ -129,6 +135,23 @@ public class DeliveryService {
         // Invalidate plaintext pickup OTP
         deleteCache("pickup:" + orderId);
 
+        if (notificationService != null) {
+            notificationService.dispatchSafely(
+                    order.getBuyer().getId(),
+                    "ORDER_UPDATE",
+                    "Order #" + orderId + " picked up & in transit",
+                    "Commuter verified pickup OTP at storefront. Track live GPS progress.",
+                    "/tracking/" + orderId
+            );
+            notificationService.dispatchSafely(
+                    order.getSeller().getId(),
+                    "ORDER_UPDATE",
+                    "Order #" + orderId + " handed over",
+                    "Pickup OTP verified cleanly by assigned commuter.",
+                    "/seller"
+            );
+        }
+
         return OrderDto.fromEntity(order);
     }
 
@@ -169,6 +192,29 @@ public class DeliveryService {
         userRepository.save(commuter);
 
         Order completedOrder = getOrderOrThrow(orderId);
+        if (notificationService != null) {
+            notificationService.dispatchSafely(
+                    completedOrder.getBuyer().getId(),
+                    "ESCROW_EVENT",
+                    "Order #" + orderId + " delivered & settled",
+                    "Delivery OTP verified. Escrow payment has been released.",
+                    "/orders/" + orderId
+            );
+            notificationService.dispatchSafely(
+                    completedOrder.getSeller().getId(),
+                    "ESCROW_EVENT",
+                    "Payout credited for Order #" + orderId,
+                    "₹" + completedOrder.getItemAmount() + " released from escrow to your wallet.",
+                    "/wallet"
+            );
+            notificationService.dispatchSafely(
+                    commuter.getId(),
+                    "ESCROW_EVENT",
+                    "Bounty earned for Order #" + orderId,
+                    "₹" + completedOrder.getDeliveryFee() + " delivery bounty credited to your wallet.",
+                    "/wallet"
+            );
+        }
         return OrderDto.fromEntity(completedOrder);
     }
 

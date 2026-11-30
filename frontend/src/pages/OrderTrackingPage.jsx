@@ -81,7 +81,7 @@ export const OrderTrackingPage = () => {
         const unsubChat = wsService.subscribe(`/topic/chat/order/${orderId}`, (msg) => {
             try {
                 const newMsg = JSON.parse(msg.body);
-                setMessages((prev) => [...prev, newMsg]);
+                setMessages((prev) => (prev.some((m) => m.id === newMsg.id) ? prev : [...prev, newMsg]));
             }
             catch (e) {
                 console.warn('Failed to parse chat message:', e);
@@ -109,10 +109,13 @@ export const OrderTrackingPage = () => {
             return;
         setSendingMsg(true);
         try {
-            await apiClient.post(`/api/orders/${orderId}/chat`, {
+            const chatRes = await apiClient.post(`/api/orders/${orderId}/chat`, {
                 orderId: parseInt(orderId),
                 messageText: inputMessage,
             });
+            if (chatRes?.data) {
+                setMessages((prev) => (prev.some((m) => m.id === chatRes.data.id) ? prev : [...prev, chatRes.data]));
+            }
             setInputMessage('');
         }
         catch (err) {

@@ -12,6 +12,7 @@ import com.gullydrop.exception.ResourceNotFoundException;
 import com.gullydrop.repository.*;
 import com.gullydrop.spatial.GeometryUtils;
 import org.locationtech.jts.geom.Point;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +39,12 @@ public class CartService {
     private final DeliveryService deliveryService;
     private final PasswordEncoder passwordEncoder;
     private final SecureRandom secureRandom = new SecureRandom();
+    private NotificationService notificationService;
+
+    @Autowired(required = false)
+    public void setNotificationService(NotificationService notificationService) {
+        this.notificationService = notificationService;
+    }
 
     public CartService(CartItemRepository cartItemRepository,
                        ProductRepository productRepository,
@@ -251,6 +258,15 @@ public class CartService {
                 order = orderRepository.save(order);
                 deliveryService.storeOtps(order.getId(), rawPickupOtp, rawDeliveryOtp);
                 escrowService.lockOrderPayment(order);
+                if (notificationService != null) {
+                    notificationService.dispatchSafely(
+                            product.getSeller().getId(),
+                            "ORDER_UPDATE",
+                            "New order #" + order.getId() + " placed",
+                            buyer.getFullName() + " ordered \"" + product.getTitle() + "\" (₹" + itemAmount + ").",
+                            "/seller"
+                    );
+                }
 
                 totalItemsCost = totalItemsCost.add(itemAmount);
                 totalDeliveryCost = totalDeliveryCost.add(allocatedFee);
