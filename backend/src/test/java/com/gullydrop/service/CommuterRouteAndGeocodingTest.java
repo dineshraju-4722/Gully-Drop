@@ -34,6 +34,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
+import java.net.URI;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -107,7 +108,14 @@ class CommuterRouteAndGeocodingTest {
                   }
                 ]
                 """;
-        when(restTemplate.exchange(contains("/search"), eq(HttpMethod.GET), any(HttpEntity.class), eq(String.class)))
+        when(restTemplate.exchange(
+                        argThat((URI uri) -> uri != null
+                                && uri.getPath().contains("/search")
+                                && uri.getRawQuery().contains("Indiranagar%20Metro")
+                                && !uri.getRawQuery().contains("%2520")),
+                        eq(HttpMethod.GET),
+                        any(HttpEntity.class),
+                        eq(String.class)))
                 .thenReturn(ResponseEntity.ok(nominatimJson));
 
         GeocodingResponse first = geocodingService.searchAddresses("Indiranagar Metro", 5);
@@ -119,12 +127,16 @@ class CommuterRouteAndGeocodingTest {
 
         GeocodingResponse second = geocodingService.searchAddresses("  indiranagar metro  ", 5);
         assertTrue(second.isCached());
-        verify(restTemplate, times(1)).exchange(anyString(), eq(HttpMethod.GET), any(HttpEntity.class), eq(String.class));
+        verify(restTemplate, times(1)).exchange(any(URI.class), eq(HttpMethod.GET), any(HttpEntity.class), eq(String.class));
     }
 
     @Test
     void geocodingFailureAndReverseGeocodeFallbackDoNotThrowAndExposeFriendlyMessage() {
-        when(restTemplate.exchange(contains("/reverse"), eq(HttpMethod.GET), any(HttpEntity.class), eq(String.class)))
+        when(restTemplate.exchange(
+                        argThat((URI uri) -> uri != null && uri.getPath().contains("/reverse")),
+                        eq(HttpMethod.GET),
+                        any(HttpEntity.class),
+                        eq(String.class)))
                 .thenThrow(new RestClientException("Nominatim connection timed out"));
 
         GeocodingResponse rev = geocodingService.reverseGeocode(12.9352, 77.6245);
@@ -235,7 +247,11 @@ class CommuterRouteAndGeocodingTest {
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
 
-        when(restTemplate.exchange(contains("/search"), eq(HttpMethod.GET), any(HttpEntity.class), eq(String.class)))
+        when(restTemplate.exchange(
+                        argThat((URI uri) -> uri != null && uri.getPath().contains("/search")),
+                        eq(HttpMethod.GET),
+                        any(HttpEntity.class),
+                        eq(String.class)))
                 .thenReturn(ResponseEntity.ok("[]"));
 
         geoMvc.perform(get("/api/geocoding/search").param("q", "Koramangala"))

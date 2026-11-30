@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.net.URI;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -107,7 +108,8 @@ public class GeocodingService {
 
         try {
             respectProviderRateLimit();
-            ResponseEntity<String> response = executeGet(uriBuilder.build().encode().toUriString());
+            URI requestUri = uriBuilder.build().encode().toUri();
+            ResponseEntity<String> response = executeGet(requestUri);
             if (!response.getStatusCode().is2xxSuccessful() || response.getBody() == null) {
                 return unavailableResponse("Address search service returned an unexpected response. Try again or pick directly on the map.");
             }
@@ -163,14 +165,15 @@ public class GeocodingService {
                     .build();
         }
 
-        String url = UriComponentsBuilder.fromUriString(nominatimBaseUrl + "/reverse")
+        URI url = UriComponentsBuilder.fromUriString(nominatimBaseUrl + "/reverse")
                 .queryParam("format", "jsonv2")
                 .queryParam("lat", String.format(Locale.US, "%.6f", latitude))
                 .queryParam("lon", String.format(Locale.US, "%.6f", longitude))
                 .queryParam("addressdetails", "1")
                 .queryParam("zoom", "18")
                 .build()
-                .toUriString();
+                .encode()
+                .toUri();
 
         try {
             respectProviderRateLimit();
@@ -201,7 +204,7 @@ public class GeocodingService {
         }
     }
 
-    protected ResponseEntity<String> executeGet(String url) {
+    protected ResponseEntity<String> executeGet(URI url) {
         HttpHeaders headers = new HttpHeaders();
         headers.set(HttpHeaders.USER_AGENT, userAgent);
         headers.setAccept(List.of(MediaType.APPLICATION_JSON));
