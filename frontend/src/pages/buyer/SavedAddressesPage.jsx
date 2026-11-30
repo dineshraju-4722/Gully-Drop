@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../../api/client';
 import { MainLayout } from '../../layouts/MainLayout';
-import { AddressMapPicker } from '../../components/AddressMapPicker';
+import { MapLocationPicker } from '../../components/MapLocationPicker';
 import { useAuth } from '../../hooks/useAuth';
 import { MapPin, Plus, CheckCircle2, Trash2, Edit2, ArrowLeft } from 'lucide-react';
 export const SavedAddressesPage = () => {
@@ -147,23 +147,24 @@ export const SavedAddressesPage = () => {
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-[#0E1F17] mb-1">Street Address</label>
-              <input type="text" required value={addressLine} onChange={(e) => setAddressLine(e.target.value)} placeholder="100ft Road, Indiranagar, Bengaluru" className="w-full px-3 py-2 rounded-lg border border-[#E2E8E4] text-sm"/>
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#0E1F17]">Tap Map to Set Doorstep Pin</span>
-                <span className="font-mono text-[#4A5D54] tabular-nums">
-                  {latitude.toFixed(4)}, {longitude.toFixed(4)}
-                </span>
-              </div>
-              <AddressMapPicker latitude={latitude} longitude={longitude} onChange={(lat, lng) => {
-            setLatitude(lat);
-            setLongitude(lng);
-        }}/>
-            </div>
+            <MapLocationPicker
+              mode="single"
+              addressLabel="Delivery Street Address"
+              addressRequired={true}
+              value={{ address: addressLine, latitude, longitude }}
+              onChange={(loc) => {
+                if (!loc) {
+                  setAddressLine('');
+                  setLatitude(12.9719);
+                  setLongitude(77.6412);
+                } else {
+                  setAddressLine(loc.address || '');
+                  setLatitude(loc.latitude);
+                  setLongitude(loc.longitude);
+                }
+              }}
+              height="240px"
+            />
 
             <label className="flex items-center gap-2 text-xs font-semibold text-[#0E1F17] cursor-pointer">
               <input type="checkbox" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)}/>

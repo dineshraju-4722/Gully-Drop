@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { apiClient } from '../api/client';
 import { useAuth } from '../hooks/useAuth';
 import { CatalogVisual, resolveMediaUrl } from '../components/CatalogVisual';
-import { AddressMapPicker } from '../components/AddressMapPicker';
+import { MapLocationPicker } from '../components/MapLocationPicker';
 import { Store, PlusCircle, Package, KeyRound, AlertTriangle, BarChart3, Download, Edit2, Trash2, CheckCircle2, Upload, Search, ExternalLink, Eye, EyeOff, } from 'lucide-react';
 export const SellerDashboard = () => {
     const { user, refreshUser } = useAuth();
@@ -426,11 +426,23 @@ export const SellerDashboard = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Pickup Address</label>
-                  <input required value={pickupAddress} onChange={(e) => setPickupAddress(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-[#E2E8E4] text-sm"/>
-                </div>
+              <div className="space-y-4">
+                <MapLocationPicker
+                  mode="single"
+                  addressLabel="Product Pickup Location"
+                  addressRequired={true}
+                  value={{ address: pickupAddress, latitude: pickupLatitude, longitude: pickupLongitude }}
+                  onChange={(loc) => {
+                    if (!loc) {
+                      setPickupAddress('');
+                    } else {
+                      setPickupAddress(loc.address || '');
+                      setPickupLatitude(loc.latitude);
+                      setPickupLongitude(loc.longitude);
+                    }
+                  }}
+                  height="210px"
+                />
                 <div className="flex items-center gap-3">
                   <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E2E8E4] bg-[#FAFBF9] text-xs font-semibold cursor-pointer">
                     <Upload className="w-3.5 h-3.5 text-emerald-700"/>
@@ -569,13 +581,23 @@ export const SellerDashboard = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <label className="block text-xs font-semibold">Store Address &amp; Map Coordinates</label>
-              <input required value={addressLine} onChange={(e) => setAddressLine(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-[#E2E8E4] text-sm"/>
-              <AddressMapPicker latitude={storeLat} longitude={storeLng} onChange={(lat, lng) => {
-                setStoreLat(lat);
-                setStoreLng(lng);
-            }} height="200px"/>
+            <div>
+              <MapLocationPicker
+                mode="single"
+                addressLabel="Storefront Address & Map Pin"
+                addressRequired={true}
+                value={{ address: addressLine, latitude: storeLat, longitude: storeLng }}
+                onChange={(loc) => {
+                  if (!loc) {
+                    setAddressLine('');
+                  } else {
+                    setAddressLine(loc.address || '');
+                    setStoreLat(loc.latitude);
+                    setStoreLng(loc.longitude);
+                  }
+                }}
+                height="220px"
+              />
             </div>
 
             <div className="space-y-4">
