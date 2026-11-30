@@ -4,7 +4,9 @@ import { apiClient } from '../api/client';
 import { useAuth } from '../hooks/useAuth';
 import { useWallet } from '../context/WalletContext';
 import { OtpVerificationModal } from '../components/OtpVerificationModal';
-import { Navigation, PlusCircle, MapPin, Clock, ShieldCheck, ShieldAlert, Bike, Route, AlertTriangle, Wallet, KeyRound, Trash2, Play, CheckCircle2, XCircle, } from 'lucide-react';
+import { MapLocationPicker } from '../components/MapLocationPicker';
+import { previewCommuteRoute } from '../services/geocodingService';
+import { Navigation, PlusCircle, MapPin, Clock, ShieldCheck, ShieldAlert, Bike, Route, AlertTriangle, Wallet, KeyRound, Trash2, Play, CheckCircle2, XCircle, Loader2, } from 'lucide-react';
 export const CommuterDashboard = () => {
     const { user, refreshUser } = useAuth();
     const { refreshWallet } = useWallet();
@@ -19,26 +21,35 @@ export const CommuterDashboard = () => {
     const [issues, setIssues] = useState([]);
     const [loading, setLoading] = useState(true);
     const [feedback, setFeedback] = useState(null);
-    // Publish Trip Form
+    // Publish Trip Form (interactive map-first state — no manual lat/lng inputs)
     const [showTripForm, setShowTripForm] = useState(false);
-    const [originLat, setOriginLat] = useState(12.9716);
-    const [originLng, setOriginLng] = useState(77.5946);
-    const [destLat, setDestLat] = useState(12.9352);
-    const [destLng, setDestLng] = useState(77.6245);
+    const [tripOrigin, setTripOrigin] = useState(null);
+    const [tripDestination, setTripDestination] = useState(null);
+    const [routePreview, setRoutePreview] = useState(null);
+    const [routePreviewLoading, setRoutePreviewLoading] = useState(false);
+    const [routePreviewError, setRoutePreviewError] = useState(null);
+    const [requireVerifiedRoute, setRequireVerifiedRoute] = useState(false);
+    const [publishingTrip, setPublishingTrip] = useState(false);
     const [departureTime, setDepartureTime] = useState(() => new Date(Date.now() + 20 * 60000).toISOString().slice(0, 16));
     const [maxDetourMinutes, setMaxDetourMinutes] = useState(15);
     const [capacityTier, setCapacityTier] = useState('BACKPACK');
     // Match filters
     const [minBounty, setMinBounty] = useState('');
     const [maxDetourFilter, setMaxDetourFilter] = useState('');
-    // Saved Route Form
+    // Saved Route Form (interactive map-picked origin/destination)
     const [routeName, setRouteName] = useState('');
-    const [originLabel, setOriginLabel] = useState('Indiranagar Metro');
-    const [destLabel, setDestLabel] = useState('Koramangala 4th Block');
-    const [routeOrigLat, setRouteOrigLat] = useState(12.9784);
-    const [routeOrigLng, setRouteOrigLng] = useState(77.6408);
-    const [routeDestLat, setRouteDestLat] = useState(12.9352);
-    const [routeDestLng, setRouteDestLng] = useState(77.6245);
+    const [savedOrigin, setSavedOrigin] = useState({
+        address: 'Indiranagar Metro Station, Bengaluru',
+        latitude: 12.9784,
+        longitude: 77.6408,
+    });
+    const [savedDestination, setSavedDestination] = useState({
+        address: 'Koramangala 4th Block, Bengaluru',
+        latitude: 12.9352,
+        longitude: 77.6245,
+    });
+    const [savedPreview, setSavedPreview] = useState(null);
+    const [savedPreviewError, setSavedPreviewError] = useState(null);
     const [routeTime, setRouteTime] = useState('09:00');
     const [routeDays, setRouteDays] = useState('MON-FRI');
     // Vehicle Form
@@ -98,25 +109,135 @@ export const CommuterDashboard = () => {
     useEffect(() => {
         loadAll();
     }, [loadAll]);
+    useEffect(() => {
+        if (!tripOrigin || !tripDestination) {
+            setRoutePreview(null);
+            setRoutePreviewError(null);
+            return;
+        }
+        let cancelled = false;
+        setRoutePreviewLoading(true);
+        setRoutePreviewError(null);
+        previewCommuteRoute({
+            originLatitude: tripOrigin.latitude,
+            originLongitude: tripOrigin.longitude,
+            destinationLatitude: tripDestination.latitude,
+            destinationLongitude: tripDestination.longitude,
+            maxDetourMinutes,
+            availableCapacityTier: capacityTier,
+        })
+            .then((preview) => {
+                if (!cancelled) {
+                    setRoutePreview(preview);
+                }
+            })
+            .catch((err) => {
+                if (!cancelled) {
+                    setRoutePreview(null);
+                    setRoutePreviewError(err.response?.data?.message || 'Unable to generate commute route between these points.');
+                }
+            })
+            .finally(() => {
+                if (!cancelled) {
+                    setRoutePreviewLoading(false);
+                }
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [
+        tripOrigin?.latitude,
+        tripOrigin?.longitude,
+        tripDestination?.latitude,
+        tripDestination?.longitude,
+        maxDetourMinutes,
+        capacityTier,
+    ]);
+    useEffect(() => {
+        if (!savedOrigin || !savedDestination) {
+            setSavedPreview(null);
+            setSavedPreviewError(null);
+            return;
+        }
+        let cancelled = false;
+        setSavedPreviewError(null);
+        previewCommuteRoute({
+            originLatitude: savedOrigin.latitude,
+            originLongitude: savedOrigin.longitude,
+            destinationLatitude: savedDestination.latitude,
+            destinationLongitude: savedDestination.longitude,
+        })
+            .then((p) => {
+                if (!cancelled)
+                    setSavedPreview(p);
+            })
+            .catch((err) => {
+                if (!cancelled) {
+                    setSavedPreview(null);
+                    setSavedPreviewError(err.response?.data?.message || 'Unable to preview saved route.');
+                }
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [savedOrigin?.latitude, savedOrigin?.longitude, savedDestination?.latitude, savedDestination?.longitude]);
+    const handleSwapTripLocations = () => {
+        setTripOrigin(tripDestination);
+        setTripDestination(tripOrigin);
+    };
+    const handleClearTripLocations = () => {
+        setTripOrigin(null);
+        setTripDestination(null);
+        setRoutePreview(null);
+        setRoutePreviewError(null);
+    };
+    const canPublishTrip = Boolean(
+        tripOrigin &&
+        tripDestination &&
+        !routePreviewLoading &&
+        routePreview &&
+        !routePreviewError &&
+        (!requireVerifiedRoute || routePreview.verifiedRoute)
+    );
     const handlePublishTrip = async (e) => {
         e.preventDefault();
         setFeedback(null);
+        if (!tripOrigin || !tripDestination) {
+            setFeedback({ type: 'error', text: 'Select both a starting location and destination on the map before publishing.' });
+            return;
+        }
+        if (!routePreview || routePreviewError) {
+            setFeedback({ type: 'error', text: routePreviewError || 'Valid route preview is required before publishing.' });
+            return;
+        }
+        if (requireVerifiedRoute && !routePreview.verifiedRoute) {
+            setFeedback({ type: 'error', text: 'Verified OSRM road route is unavailable right now. Uncheck strict route verification or try adjusting locations.' });
+            return;
+        }
+        setPublishingTrip(true);
         try {
             await apiClient.post('/api/trips', {
-                originLatitude: originLat,
-                originLongitude: originLng,
-                destinationLatitude: destLat,
-                destinationLongitude: destLng,
+                originLatitude: tripOrigin.latitude,
+                originLongitude: tripOrigin.longitude,
+                destinationLatitude: tripDestination.latitude,
+                destinationLongitude: tripDestination.longitude,
+                originAddress: tripOrigin.address || 'Selected Starting Location',
+                destinationAddress: tripDestination.address || 'Selected Destination',
+                requireVerifiedRoute,
                 departureTime: new Date(departureTime).toISOString(),
                 maxDetourMinutes,
                 availableCapacityTier: capacityTier,
             });
             setShowTripForm(false);
+            handleClearTripLocations();
             setFeedback({ type: 'success', text: 'Commute trip published and matched against corridor orders.' });
             await Promise.all([loadAll(), refreshUser()]);
         }
         catch (err) {
             setFeedback({ type: 'error', text: err.response?.data?.message || 'Unable to publish commute trip.' });
+        }
+        finally {
+            setPublishingTrip(false);
         }
     };
     const handleAcceptOrder = async (orderId) => {
@@ -139,22 +260,32 @@ export const CommuterDashboard = () => {
     };
     const handleAddSavedRoute = async (e) => {
         e.preventDefault();
-        await apiClient.post('/api/commuter/routes', {
-            routeName,
-            originLabel,
-            originLatitude: routeOrigLat,
-            originLongitude: routeOrigLng,
-            destinationLabel: destLabel,
-            destinationLatitude: routeDestLat,
-            destinationLongitude: routeDestLng,
-            preferredDepartureTime: routeTime,
-            daysOfWeek: routeDays,
-            maxDetourMinutes: 15,
-            capacityTier: vehicles.find((v) => v.isPrimary)?.capacityTier || 'BACKPACK',
-        });
-        setRouteName('');
-        setFeedback({ type: 'success', text: 'Saved daily commute route template.' });
-        await loadAll();
+        setFeedback(null);
+        if (!savedOrigin || !savedDestination || savedPreviewError) {
+            setFeedback({ type: 'error', text: savedPreviewError || 'Pick both starting and destination pins for the saved commute route.' });
+            return;
+        }
+        try {
+            await apiClient.post('/api/commuter/routes', {
+                routeName,
+                originLabel: savedOrigin.address || 'Starting Point',
+                originLatitude: savedOrigin.latitude,
+                originLongitude: savedOrigin.longitude,
+                destinationLabel: savedDestination.address || 'Destination',
+                destinationLatitude: savedDestination.latitude,
+                destinationLongitude: savedDestination.longitude,
+                preferredDepartureTime: routeTime,
+                daysOfWeek: routeDays,
+                maxDetourMinutes: 15,
+                capacityTier: vehicles.find((v) => v.isPrimary)?.capacityTier || 'BACKPACK',
+            });
+            setRouteName('');
+            setFeedback({ type: 'success', text: 'Saved daily commute route template.' });
+            await loadAll();
+        }
+        catch (err) {
+            setFeedback({ type: 'error', text: err.response?.data?.message || 'Unable to save commute route.' });
+        }
     };
     const handleLaunchRoute = async (routeId) => {
         await apiClient.post(`/api/commuter/routes/${routeId}/publish-trip`);
@@ -302,47 +433,153 @@ export const CommuterDashboard = () => {
 
       {/* TAB 1: CORRIDORS & MATCHES */}
       {activeTab === 'corridors' && (<div className="space-y-6">
-          {showTripForm && (<form onSubmit={handlePublishTrip} className="bg-white border border-emerald-300 rounded-2xl p-6 space-y-4">
-              <h2 className="font-display text-lg font-bold text-[#0E1F17]">Publish Ad-Hoc Commute Corridor</h2>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {showTripForm && (<form onSubmit={handlePublishTrip} className="bg-white border border-emerald-300 rounded-2xl p-5 sm:p-6 space-y-5 shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8E4] pb-3">
                 <div>
-                  <label className="block text-xs font-semibold mb-1">Origin Lat</label>
-                  <input type="number" step="0.0001" value={originLat} onChange={(e) => setOriginLat(Number(e.target.value))} className="w-full px-3 py-2 rounded-lg border border-[#E2E8E4] text-sm font-mono"/>
+                  <h2 className="font-display text-lg font-bold text-[#0E1F17]">
+                    Publish Commute Corridor
+                  </h2>
+                  <p className="text-xs text-[#4A5D54]">
+                    Pick your starting location and destination on the map or search by landmark, station, or street.
+                  </p>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Origin Lng</label>
-                  <input type="number" step="0.0001" value={originLng} onChange={(e) => setOriginLng(Number(e.target.value))} className="w-full px-3 py-2 rounded-lg border border-[#E2E8E4] text-sm font-mono"/>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Dest Lat</label>
-                  <input type="number" step="0.0001" value={destLat} onChange={(e) => setDestLat(Number(e.target.value))} className="w-full px-3 py-2 rounded-lg border border-[#E2E8E4] text-sm font-mono"/>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Dest Lng</label>
-                  <input type="number" step="0.0001" value={destLng} onChange={(e) => setDestLng(Number(e.target.value))} className="w-full px-3 py-2 rounded-lg border border-[#E2E8E4] text-sm font-mono"/>
-                </div>
+                <button type="button" onClick={() => setShowTripForm(false)} className="text-xs font-semibold text-[#4A5D54] hover:text-[#0E1F17] cursor-pointer">
+                  Cancel
+                </button>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Departure Time</label>
-                  <input type="datetime-local" value={departureTime} onChange={(e) => setDepartureTime(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-[#E2E8E4] text-sm"/>
+
+              <MapLocationPicker
+                mode="route"
+                origin={tripOrigin}
+                destination={tripDestination}
+                onOriginChange={setTripOrigin}
+                onDestinationChange={setTripDestination}
+                onSwap={handleSwapTripLocations}
+                onClear={handleClearTripLocations}
+                routePreview={routePreview}
+                routePreviewLoading={routePreviewLoading}
+                routePreviewError={routePreviewError}
+                height="460px"
+              >
+                {/* Live Route Summary Card below Location Inputs */}
+                <div className="p-4 rounded-xl border border-[#E2E8E4] bg-[#FAFBF9] space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-display font-bold text-xs uppercase tracking-wider text-[#0E1F17]">
+                      Route Summary
+                    </span>
+                    {routePreviewLoading ? (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4A5D54]">
+                        <Loader2 className="w-3 h-3 animate-spin"/> Computing...
+                      </span>
+                    ) : routePreview ? (
+                      <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${
+                        routePreview.verifiedRoute
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                          : 'bg-amber-50 border-amber-200 text-amber-900'
+                      }`}>
+                        {routePreview.verifiedRoute ? 'Verified OSRM Route' : 'Estimated Route'}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] text-[#4A5D54]">Awaiting both pins</span>
+                    )}
+                  </div>
+
+                  {routePreview ? (
+                    <>
+                      <div className="grid grid-cols-3 gap-2 text-center bg-white border border-[#E2E8E4] rounded-lg p-2.5">
+                        <div>
+                          <div className="text-[10px] text-[#4A5D54]">Distance</div>
+                          <div className="font-mono font-bold text-sm text-[#0E1F17] tabular-nums">
+                            {routePreview.distanceKm} km
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[10px] text-[#4A5D54]">Est. Travel</div>
+                          <div className="font-mono font-bold text-sm text-[#0E1F17] tabular-nums">
+                            ~{Math.round(routePreview.estimatedDurationMinutes)} min
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[10px] text-[#4A5D54]">Match Band</div>
+                          <div className="font-mono font-bold text-sm text-emerald-700 tabular-nums">
+                            {((routePreview.corridorRadiusMeters || 3000) / 1000).toFixed(0)} km
+                          </div>
+                        </div>
+                      </div>
+                      <p className="text-[11px] text-[#4A5D54] leading-snug">
+                        {routePreview.routingNote}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-xs text-[#4A5D54]">
+                      Select both a starting point and destination to preview travel distance, duration, and your 3 km parcel matching corridor.
+                    </p>
+                  )}
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Max Detour (min)</label>
-                  <input type="number" min="5" max="60" value={maxDetourMinutes} onChange={(e) => setMaxDetourMinutes(Number(e.target.value))} className="w-full px-3 py-2 rounded-lg border border-[#E2E8E4] text-sm"/>
+
+                {/* Departure Time, Max Detour & Carry Capacity */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label htmlFor="commute-departure" className="block text-xs font-semibold mb-1">
+                      Departure
+                    </label>
+                    <input
+                      id="commute-departure"
+                      type="datetime-local"
+                      required
+                      value={departureTime}
+                      onChange={(e) => setDepartureTime(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl border border-[#E2E8E4] text-xs bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="commute-detour" className="block text-xs font-semibold mb-1">
+                      Max Detour (min)
+                    </label>
+                    <input
+                      id="commute-detour"
+                      type="number"
+                      min="5"
+                      max="60"
+                      value={maxDetourMinutes}
+                      onChange={(e) => setMaxDetourMinutes(Number(e.target.value))}
+                      className="w-full px-3 py-2 rounded-xl border border-[#E2E8E4] text-xs bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="commute-capacity" className="block text-xs font-semibold mb-1">
+                      Package Capacity
+                    </label>
+                    <select
+                      id="commute-capacity"
+                      value={capacityTier}
+                      onChange={(e) => setCapacityTier(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl border border-[#E2E8E4] text-xs bg-white"
+                    >
+                      <option value="BACKPACK">Backpack</option>
+                      <option value="TWO_WHEELER_FOOTBOARD">Two-Wheeler Footboard</option>
+                      <option value="CAR_TRUNK">Car Trunk</option>
+                    </select>
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Carry Capacity Tier</label>
-                  <select value={capacityTier} onChange={(e) => setCapacityTier(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-[#E2E8E4] text-sm bg-white">
-                    <option value="BACKPACK">BACKPACK</option>
-                    <option value="TWO_WHEELER_FOOTBOARD">TWO_WHEELER_FOOTBOARD</option>
-                    <option value="CAR_TRUNK">CAR_TRUNK</option>
-                  </select>
-                </div>
-              </div>
-              <button type="submit" className="px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-semibold cursor-pointer">
-                Publish Corridor &amp; Match Orders
-              </button>
+
+                <label className="flex items-center gap-2 text-xs text-[#4A5D54] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={requireVerifiedRoute}
+                    onChange={(e) => setRequireVerifiedRoute(e.target.checked)}
+                  />
+                  <span>Require verified OSRM road route (prevent heuristic-only fallback)</span>
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={!canPublishTrip || publishingTrip}
+                  className="w-full py-3 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:bg-emerald-800/50 disabled:text-white/80 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-xs transition-colors cursor-pointer"
+                >
+                  {publishingTrip ? 'Publishing Commute...' : 'Publish Commute'}
+                </button>
+              </MapLocationPicker>
             </form>)}
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -362,12 +599,18 @@ export const CommuterDashboard = () => {
                         {trip.status}
                       </span>
                     </div>
+                    {trip.originAddress && trip.destinationAddress && (
+                      <div className="text-xs font-semibold text-[#0E1F17] leading-snug">
+                        {trip.originAddress} → {trip.destinationAddress}
+                      </div>
+                    )}
                     <div className="text-xs text-[#4A5D54] flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5"/>
                       <span>{new Date(trip.departureTime).toLocaleString()}</span>
                     </div>
                     <div className="text-[11px] font-mono text-[#4A5D54]">
-                      Tier: {trip.availableCapacityTier} • Max {trip.maxDetourMinutes}m detour
+                      {trip.routeDistanceKm ? `${trip.routeDistanceKm} km • ` : ''}
+                      {trip.availableCapacityTier} • Max {trip.maxDetourMinutes}m detour
                     </div>
                     {['OPEN', 'ACTIVE'].includes(trip.status) && (<div className="flex gap-2 pt-2 border-t border-[#E2E8E4]/70">
                         <button type="button" onClick={(e) => {
@@ -495,30 +738,56 @@ export const CommuterDashboard = () => {
         </div>)}
 
       {/* TAB 3: SAVED COMMUTE ROUTES */}
-      {activeTab === 'routes' && (<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <form onSubmit={handleAddSavedRoute} className="lg:col-span-5 bg-white border border-[#E2E8E4] rounded-2xl p-6 space-y-4">
-            <h2 className="font-display text-lg font-bold text-[#0E1F17]">Save Regular Commute Corridor</h2>
-            <input required placeholder="Corridor Name (e.g., Morning Office Commute)" value={routeName} onChange={(e) => setRouteName(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-[#E2E8E4] text-sm"/>
-            <div className="grid grid-cols-2 gap-3">
-              <input required placeholder="Origin Label" value={originLabel} onChange={(e) => setOriginLabel(e.target.value)} className="px-3 py-2 rounded-lg border border-[#E2E8E4] text-sm"/>
-              <input required placeholder="Dest Label" value={destLabel} onChange={(e) => setDestLabel(e.target.value)} className="px-3 py-2 rounded-lg border border-[#E2E8E4] text-sm"/>
+      {activeTab === 'routes' && (<div className="space-y-6">
+          <form onSubmit={handleAddSavedRoute} className="bg-white border border-[#E2E8E4] rounded-2xl p-6 space-y-5">
+            <div>
+              <h2 className="font-display text-lg font-bold text-[#0E1F17]">Save Regular Commute Corridor</h2>
+              <p className="text-xs text-[#4A5D54]">
+                Save recurring neighborhood corridors visually using the interactive map so you can launch them in one click.
+              </p>
             </div>
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <input type="number" step="0.0001" value={routeOrigLat} onChange={(e) => setRouteOrigLat(Number(e.target.value))} className="px-3 py-2 rounded-lg border border-[#E2E8E4] font-mono"/>
-              <input type="number" step="0.0001" value={routeOrigLng} onChange={(e) => setRouteOrigLng(Number(e.target.value))} className="px-3 py-2 rounded-lg border border-[#E2E8E4] font-mono"/>
-              <input type="number" step="0.0001" value={routeDestLat} onChange={(e) => setRouteDestLat(Number(e.target.value))} className="px-3 py-2 rounded-lg border border-[#E2E8E4] font-mono"/>
-              <input type="number" step="0.0001" value={routeDestLng} onChange={(e) => setRouteDestLng(Number(e.target.value))} className="px-3 py-2 rounded-lg border border-[#E2E8E4] font-mono"/>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <input value={routeTime} onChange={(e) => setRouteTime(e.target.value)} placeholder="09:00" className="px-3 py-2 rounded-lg border border-[#E2E8E4] text-sm"/>
-              <input value={routeDays} onChange={(e) => setRouteDays(e.target.value)} placeholder="MON-FRI" className="px-3 py-2 rounded-lg border border-[#E2E8E4] text-sm"/>
-            </div>
-            <button type="submit" className="w-full px-4 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-semibold cursor-pointer">
-              Save Corridor Template
-            </button>
+            <MapLocationPicker
+              mode="route"
+              origin={savedOrigin}
+              destination={savedDestination}
+              onOriginChange={setSavedOrigin}
+              onDestinationChange={setSavedDestination}
+              onSwap={() => {
+                setSavedOrigin(savedDestination);
+                setSavedDestination(savedOrigin);
+              }}
+              onClear={() => {
+                setSavedOrigin(null);
+                setSavedDestination(null);
+                setSavedPreview(null);
+              }}
+              routePreview={savedPreview}
+              routePreviewError={savedPreviewError}
+              height="340px"
+            >
+              <div className="space-y-3 pt-1">
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Template Name</label>
+                  <input required placeholder="e.g., Morning Office Commute" value={routeName} onChange={(e) => setRouteName(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-[#E2E8E4] text-sm"/>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">Preferred Departure</label>
+                    <input value={routeTime} onChange={(e) => setRouteTime(e.target.value)} placeholder="09:00" className="w-full px-3 py-2 rounded-xl border border-[#E2E8E4] text-sm"/>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">Schedule Days</label>
+                    <input value={routeDays} onChange={(e) => setRouteDays(e.target.value)} placeholder="MON-FRI" className="w-full px-3 py-2 rounded-xl border border-[#E2E8E4] text-sm"/>
+                  </div>
+                </div>
+                <button type="submit" disabled={!savedOrigin || !savedDestination || Boolean(savedPreviewError)} className="w-full px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:bg-emerald-800/50 disabled:text-white/80 disabled:cursor-not-allowed text-white text-sm font-semibold cursor-pointer">
+                  Save Corridor Template
+                </button>
+              </div>
+            </MapLocationPicker>
           </form>
 
-          <div className="lg:col-span-7 space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {savedRoutes.length === 0 ? (<div className="bg-white border border-[#E2E8E4] rounded-2xl p-8 text-center text-sm text-[#4A5D54]">
                 No saved commute routes yet.
               </div>) : (savedRoutes.map((rt) => (<div key={rt.id} className="bg-white border border-[#E2E8E4] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
