@@ -1,6 +1,6 @@
 # GullyDrop 2.0 — Database Design & Flyway Schema
 
-PostgreSQL 16 paired with PostGIS 3.4 (`postgis/postgis:16-3.4-alpine`) manages relational integrity, spatial indexing (`SRID 4326`), wallet accounting, and governance history across **8 sequential Flyway migrations** (`V1` through `V8`). Hibernate validates the schema on startup (`ddl-auto: validate`).
+PostgreSQL 16 paired with PostGIS 3.4 (`postgis/postgis:16-3.4-alpine`) manages relational integrity, spatial indexing (`SRID 4326`), wallet accounting, and governance history across **9 sequential Flyway migrations** (`V1` through `V9`). Hibernate validates the schema on startup (`ddl-auto: validate`).
 
 ## 1. Migration Timeline (`backend/src/main/resources/db/migration/`)
 
@@ -14,6 +14,7 @@ PostgreSQL 16 paired with PostGIS 3.4 (`postgis/postgis:16-3.4-alpine`) manages 
 | `V6__admin_governance_domain.sql` | Platform moderation & config | Adds suspension & KYC rejection fields on `users`, moderation status on `products`; creates `disputes`, `admin_audit_logs`, and seeded `platform_settings`. |
 | `V7__shared_platform_features.sql` | Profiles, notifications & resets | Adds `avatar_url`/`bio` on `users`; creates `notifications`, `notification_preferences`, and `password_reset_tokens`. |
 | `V8__hardening_indexes_idempotency.sql` | Concurrency & query speed | Adds `orders.version` optimistic lock column, `idempotency_records` table, and 6 composite indexes on `orders`, `products`, and `wallet_ledger`. |
+| `V9__commuter_trip_addresses_and_metadata.sql` | Commuter route addresses & routing telemetry | Adds `origin_address`, `destination_address`, `route_distance_km`, `route_duration_minutes`, and `routing_source` columns to `commuter_trips`. |
 
 ## 2. Core Entity-Relationship Diagram
 

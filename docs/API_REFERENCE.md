@@ -25,6 +25,7 @@ Paginated endpoints (`/api/products/paged`, `/api/orders/paged`) wrap `data` ins
 |---|---|---|---|
 | `GET` | `/actuator/health`, `/actuator/info` | Public | Spring Boot health & build info probes |
 | `POST` | `/api/public/estimate-fee` | Public | Calculates OSRM / heuristic route distance, transit time & package-tier delivery bounty |
+| `GET` | `/api/geocoding/search`, `/api/geocoding/reverse` | Public (Search rate-limited) | Explicit OpenStreetMap Nominatim address search & reverse-geocoding proxy with rate pacing, 30-min cache & non-blocking map fallback |
 | `GET` | `/api/public/coverage` | Public | Lists demo Bengaluru coverage corridors (`demoZone: true`) |
 | `POST` | `/api/public/contact` | Public | Records public partnership/contact inquiry |
 | `POST` | `/api/auth/register` | Public (Rate-limited) | Creates `BUYER` / `SELLER` / `COMMUTER` account (self-registering `ADMIN` is blocked) & initializes wallet |
@@ -61,7 +62,7 @@ Paginated endpoints (`/api/products/paged`, `/api/orders/paged`) wrap `data` ins
 | `GET` / `POST` / `PUT` / `PATCH` / `DELETE` | `/api/products`, `/api/products/seller`, `/{id}`, `/{id}/availability` | Seller (`SELLER`) | Manage catalog listings, stock levels & storefront availability |
 | `GET` / `PUT` | `/api/seller/store` | Seller (`SELLER`) | Configure storefront branding, location pin, opening hours & holiday closure |
 | `GET` / `POST` | `/api/seller/orders`, `/orders/{orderId}/ready-for-pickup`, `/analytics`, `/orders/export` | Seller (`SELLER`) | Filter incoming orders, confirm prep readiness, inspect analytics & export CSV |
-| `POST` / `GET` / `PATCH` | `/api/trips`, `/my`, `/{id}/matched-orders`, `/{tripId}/accept-order/{orderId}`, `/{tripId}/status` | Commuter (`COMMUTER`) | Publish OSRM corridor trip, inspect PostGIS matches, accept parcel & update trip status |
+| `POST` / `GET` / `PATCH` | `/api/trips`, `/preview`, `/my`, `/{id}/matched-orders`, `/{tripId}/accept-order/{orderId}`, `/{tripId}/status` | Commuter (`COMMUTER`) | Preview OSRM route & corridor distance (`POST /preview`), publish trip with readable addresses, inspect PostGIS matches, accept parcel & update trip status |
 | `GET` / `POST` / `PATCH` / `DELETE` | `/api/commuter/analytics`, `/vehicles`, `/routes`, `/routes/{id}/publish-trip`, `/issues` | Commuter (`COMMUTER`) | Manage vehicles, recurring commute schedules, analytics & report delivery issues |
 | `GET` / `POST` | `/api/delivery/orders/{id}/pickup-otp`, `/delivery-otp`, `/verify-pickup`, `/verify-delivery` | Seller / Buyer / Assigned Commuter | Reveal OTPs & verify dual physical custody transfers with photo URLs |
 | `GET` / `POST` | `/api/wallet`, `/api/wallet/topup`, `/api/wallet/ledger` | Authenticated (`topup` Admin-only if `ALLOW_DEMO_SELF_TOPUP=false`) | Check available/locked balances, view immutable ledger & credit demo funds |
