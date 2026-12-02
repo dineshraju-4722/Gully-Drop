@@ -47,7 +47,7 @@ Paginated endpoints (`/api/products/paged`, `/api/orders/paged`) wrap `data` ins
 | `POST` | `/api/cart/checkout-preview`, `/api/cart/checkout` | Authenticated | Preview grouped delivery fees & lock multi-seller escrow orders atomically |
 | `GET` / `POST` / `DELETE` / `PATCH` | `/api/wishlist/{productId}`, `/favourite`, `/recently-viewed` | Authenticated | Manage saved wishlist items, favorites & recently viewed history |
 | `GET` / `POST` / `PUT` / `PATCH` / `DELETE` | `/api/addresses`, `/{id}`, `/{id}/default` | Authenticated | CRUD saved delivery drop coordinates & default address flag |
-| `POST` / `GET` | `/api/reviews`, `/api/reviews/order/{orderId}` | Authenticated | Submit `PRODUCT`, `SELLER`, or `DELIVERY` rating after delivery |
+| `POST` / `GET` | `/api/reviews`, `/api/reviews/order/{orderId}`, `/api/reviews/eligible-orders/{productId}` | Authenticated | Submit `PRODUCT`, `SELLER`, or `DELIVERY` rating after delivery & inspect reviewable delivered orders |
 | `GET` / `POST` | `/api/support/tickets` | Authenticated | View & file customer support tickets |
 
 ---

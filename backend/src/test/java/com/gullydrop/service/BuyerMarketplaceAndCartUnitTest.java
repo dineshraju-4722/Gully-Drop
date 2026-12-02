@@ -289,4 +289,34 @@ class BuyerMarketplaceAndCartUnitTest {
         assertThrows(BadRequestException.class, () ->
                 cartService.addItem(sellerA.getId(), CartItemRequest.builder().productId(productA1.getId()).quantity(1).build()));
     }
+
+    @Test
+    void eligibleProductReviewOrdersReturnOnlyUnreviewedCompletedOrdersForProduct() {
+        Order reviewedCompleted = Order.builder()
+                .id(201L).buyer(buyer).seller(sellerA).product(productA1).status(OrderStatus.COMPLETED)
+                .dropLocation(GeometryUtils.createPoint(77.6245, 12.9352)).dropAddress("Drop 1")
+                .itemAmount(new BigDecimal("250.00")).deliveryFee(new BigDecimal("40.00"))
+                .build();
+        Order unreviewedCompleted = Order.builder()
+                .id(202L).buyer(buyer).seller(sellerA).product(productA1).status(OrderStatus.DELIVERED)
+                .dropLocation(GeometryUtils.createPoint(77.6245, 12.9352)).dropAddress("Drop 2")
+                .itemAmount(new BigDecimal("250.00")).deliveryFee(new BigDecimal("40.00"))
+                .build();
+        Order createdNotDelivered = Order.builder()
+                .id(203L).buyer(buyer).seller(sellerA).product(productA1).status(OrderStatus.CREATED)
+                .dropLocation(GeometryUtils.createPoint(77.6245, 12.9352)).dropAddress("Drop 3")
+                .itemAmount(new BigDecimal("250.00")).deliveryFee(new BigDecimal("40.00"))
+                .build();
+
+        when(orderRepository.findByBuyerId(buyer.getId()))
+                .thenReturn(List.of(reviewedCompleted, unreviewedCompleted, createdNotDelivered));
+        when(reviewRepository.existsByOrderIdAndReviewerIdAndReviewType(201L, buyer.getId(), ReviewType.PRODUCT))
+                .thenReturn(true);
+        when(reviewRepository.existsByOrderIdAndReviewerIdAndReviewType(202L, buyer.getId(), ReviewType.PRODUCT))
+                .thenReturn(false);
+
+        var eligible = engagementService.getEligibleProductReviewOrders(buyer.getId(), productA1.getId());
+        assertEquals(1, eligible.size());
+        assertEquals(202L, eligible.get(0).getId());
+    }
 }

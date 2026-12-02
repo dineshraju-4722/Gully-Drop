@@ -392,4 +392,67 @@ describe('Interactive Commuter Route Selection & MapLocationPicker', () => {
       );
     });
   });
+
+  it('rejects silently assigning coarse IP geolocation and selects the highest-accuracy watchPosition fix', async () => {
+    const onOriginChange = vi.fn();
+
+    vi.mocked(apiClient.get).mockResolvedValueOnce({
+      data: {
+        available: true,
+        attribution: '© OpenStreetMap contributors',
+        results: [{ shortLabel: '42 12th Main Road, Indiranagar, Bengaluru' }],
+      },
+    });
+
+    // Coarse IP geolocation (>1500m) must warn instead of silently assigning Start
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: {
+        getCurrentPosition: (ok) =>
+          ok({
+            coords: { latitude: 12.9999, longitude: 77.7777, accuracy: 12000 },
+          }),
+      },
+    });
+
+    render(
+      <MapLocationPicker
+        mode="route"
+        origin={null}
+        destination={null}
+        onOriginChange={onOriginChange}
+        onDestinationChange={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Use My Current Location/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(/coarse network\/IP estimate/i);
+    });
+    expect(onOriginChange).not.toHaveBeenCalled();
+
+    // Precise watchPosition fix (first coarse, second 22m precise) picks the sharp GPS reading cleanly
+    const clearWatchMock = vi.fn();
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: {
+        clearWatch: clearWatchMock,
+        watchPosition: (ok) => {
+          ok({ coords: { latitude: 12.9901, longitude: 77.6501, accuracy: 2400 } });
+          ok({ coords: { latitude: 12.9784, longitude: 77.6408, accuracy: 22 } });
+          return 99;
+        },
+      },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Use My Current Location/i }));
+    await waitFor(() => {
+      expect(onOriginChange).toHaveBeenCalledWith({
+        address: '42 12th Main Road, Indiranagar, Bengaluru',
+        latitude: 12.9784,
+        longitude: 77.6408,
+      });
+    });
+    expect(screen.getByText(/±22m accuracy/i)).toBeInTheDocument();
+  });
 });
