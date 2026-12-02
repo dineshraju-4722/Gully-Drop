@@ -126,6 +126,13 @@ export const SellerStorefrontPage = () => {
                 <CatalogVisual title={prod.title} category={prod.category} imageUrl={prod.imageUrl} className="h-36 w-full"/>
               </Link>
               <div className="p-4 space-y-2">
+                <div className="flex items-center justify-between text-[11px] text-[#4A5D54]">
+                  <span className="font-mono font-semibold text-emerald-700">{prod.category}</span>
+                  <span className="inline-flex items-center gap-1 font-mono font-semibold text-[#0E1F17] tabular-nums">
+                    <Star className="w-3 h-3 text-amber-500 fill-amber-500"/>
+                    {Number(prod.averageRating ?? 0).toFixed(1)} ({prod.reviewCount ?? 0})
+                  </span>
+                </div>
                 <Link to={`/products/${prod.id}`} className="font-display font-bold text-base text-[#0E1F17] hover:text-emerald-800 block">
                   {prod.title}
                 </Link>

@@ -10,6 +10,7 @@ import com.gullydrop.spatial.GeometryUtils;
 import org.locationtech.jts.geom.Coordinate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -17,10 +18,12 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Component
 @Profile("!prod")
@@ -38,6 +41,12 @@ public class DataInitializer implements CommandLineRunner {
     private final DeliveryService deliveryService;
     private final GpsTrackingService gpsTrackingService;
     private final PasswordEncoder passwordEncoder;
+    private ReviewRepository reviewRepository;
+
+    @Autowired(required = false)
+    public void setReviewRepository(ReviewRepository reviewRepository) {
+        this.reviewRepository = reviewRepository;
+    }
 
     public DataInitializer(
             UserRepository userRepository,
@@ -67,8 +76,10 @@ public class DataInitializer implements CommandLineRunner {
     public void run(String... args) {
         seedUsersAndWallets();
         seedProducts();
+        backfillSeededProductImages();
         seedCommuterTrips();
         seedRealisticOrdersAndChat();
+        seedDemoProductReviews();
     }
 
     private void seedUsersAndWallets() {
@@ -482,4 +493,116 @@ public class DataInitializer implements CommandLineRunner {
 
         log.info("Populated demo orders across CREATED, MATCHED, IN_TRANSIT, and COMPLETED states with live GPS & Chat");
     }
+
+    private void backfillSeededProductImages() {
+        Map<String, String> seededImages = Map.ofEntries(
+                Map.entry("Artisan Sourdough Bread", "/images/products/sourdough-bread.jpg"),
+                Map.entry("Wireless Mechanical Keyboard", "/images/products/mechanical-keyboard.jpg"),
+                Map.entry("Organic Arabica Coffee Beans", "/images/products/coffee-beans.jpg"),
+                Map.entry("Belgian Chocolate Croissants (Pack of 4)", "/images/products/chocolate-croissants.jpg"),
+                Map.entry("Farm-Fresh Alphonso Mango Crate (3kg)", "/images/products/alphonso-mangoes.jpg"),
+                Map.entry("ANC Studio Wireless Earbuds", "/images/products/wireless-earbuds.jpg"),
+                Map.entry("Heavy Duty Dual Monitor Desk Arm", "/images/products/monitor-arm.jpg"),
+                Map.entry("Emergency First-Aid Kit & Pulse Oximeter", "/images/products/first-aid-kit.jpg"),
+                Map.entry("Notarized Legal Affidavit Envelopes", "/images/products/legal-envelopes.jpg"),
+                Map.entry("Handcrafted Terracotta Bonsai Planter", "/images/products/bonsai-planter.jpg")
+        );
+
+        int updated = 0;
+        for (Product product : productRepository.findAll()) {
+            String img = seededImages.get(product.getTitle());
+            if (img != null && (product.getImageUrl() == null || product.getImageUrl().isBlank())) {
+                product.setImageUrl(img);
+                productRepository.save(product);
+                updated++;
+            }
+        }
+        if (updated > 0) {
+            log.info("Backfilled studio product images on {} catalog items", updated);
+        }
+    }
+
+    private void seedDemoProductReviews() {
+        if (reviewRepository == null) {
+            return;
+        }
+        User buyer = userRepository.findByEmail("buyer@gullydrop.com").orElse(null);
+        User commuter = userRepository.findByEmail("commuter@gullydrop.com").orElse(null);
+        if (buyer == null) {
+            return;
+        }
+
+        List<SeedReviewSpec> specs = List.of(
+                new SeedReviewSpec("Artisan Sourdough Bread", 5, "Warm crusty loaf straight from the morning bake, delivered crisp."),
+                new SeedReviewSpec("Organic Arabica Coffee Beans", 5, "Fresh roast aroma and rich chocolate crema in espresso."),
+                new SeedReviewSpec("Wireless Mechanical Keyboard", 5, "Tactile keycaps feel solid and commuter packed it safely."),
+                new SeedReviewSpec("Belgian Chocolate Croissants (Pack of 4)", 4, "Flaky layers with generous dark cocoa filling."),
+                new SeedReviewSpec("Farm-Fresh Alphonso Mango Crate (3kg)", 5, "Naturally sweet Devgad-style aroma and zero bruising."),
+                new SeedReviewSpec("ANC Studio Wireless Earbuds", 4, "Clear call isolation on metro rides and compact pocket case."),
+                new SeedReviewSpec("Emergency First-Aid Kit & Pulse Oximeter", 5, "Sealed sterile supplies with working calibrated oximeter."),
+                new SeedReviewSpec("Handcrafted Terracotta Bonsai Planter", 5, "Clean glazing and sturdy drainage saucer, arrived intact.")
+        );
+
+        List<Order> allOrders = orderRepository.findAll();
+        int seededReviews = 0;
+        for (SeedReviewSpec spec : specs) {
+            Product product = productRepository.findAll().stream()
+                    .filter(p -> spec.title().equals(p.getTitle()))
+                    .findFirst()
+                    .orElse(null);
+            if (product == null) {
+                continue;
+            }
+            if (!reviewRepository.findByProductIdAndReviewTypeOrderByCreatedAtDesc(product.getId(), ReviewType.PRODUCT).isEmpty()) {
+                continue;
+            }
+
+            Order completedOrder = allOrders.stream()
+                    .filter(o -> o.getProduct() != null
+                            && product.getId().equals(o.getProduct().getId())
+                            && o.getBuyer() != null
+                            && buyer.getId().equals(o.getBuyer().getId())
+                            && (o.getStatus() == OrderStatus.COMPLETED || o.getStatus() == OrderStatus.DELIVERED))
+                    .findFirst()
+                    .orElse(null);
+
+            if (completedOrder == null) {
+                completedOrder = orderRepository.save(Order.builder()
+                        .buyer(buyer)
+                        .seller(product.getSeller())
+                        .commuter(commuter)
+                        .product(product)
+                        .dropLocation(GeometryUtils.createPoint(77.6245, 12.9352))
+                        .dropAddress("80 Feet Road, Koramangala 4th Block, Bengaluru")
+                        .itemAmount(product.getPrice())
+                        .deliveryFee(new BigDecimal("40.00"))
+                        .status(OrderStatus.COMPLETED)
+                        .build());
+                allOrders.add(completedOrder);
+            }
+
+            if (!reviewRepository.existsByOrderIdAndReviewerIdAndReviewType(completedOrder.getId(), buyer.getId(), ReviewType.PRODUCT)) {
+                reviewRepository.save(Review.builder()
+                        .order(completedOrder)
+                        .reviewer(buyer)
+                        .reviewType(ReviewType.PRODUCT)
+                        .product(product)
+                        .rating(spec.rating())
+                        .comment(spec.comment())
+                        .build());
+                seededReviews++;
+            }
+
+            List<Review> productReviews = reviewRepository.findByProductIdAndReviewTypeOrderByCreatedAtDesc(product.getId(), ReviewType.PRODUCT);
+            double avg = productReviews.stream().mapToInt(Review::getRating).average().orElse(0.0);
+            product.setAverageRating(BigDecimal.valueOf(avg).setScale(2, RoundingMode.HALF_UP));
+            product.setReviewCount(productReviews.size());
+            productRepository.save(product);
+        }
+        if (seededReviews > 0) {
+            log.info("Seeded {} verified product ratings & reviews for marketplace showcase", seededReviews);
+        }
+    }
+
+    private record SeedReviewSpec(String title, int rating, String comment) {}
 }

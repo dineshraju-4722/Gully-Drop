@@ -1,6 +1,7 @@
 package com.gullydrop.service;
 
 import com.gullydrop.dto.buyer.*;
+import com.gullydrop.dto.order.OrderDto;
 import com.gullydrop.dto.product.ProductDto;
 import com.gullydrop.entity.*;
 import com.gullydrop.enums.OrderStatus;
@@ -275,6 +276,17 @@ public class BuyerEngagementService {
         }
         return reviewRepository.findByOrderIdOrderByCreatedAtDesc(orderId).stream()
                 .map(ReviewDto::fromEntity)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrderDto> getEligibleProductReviewOrders(Long userId, Long productId) {
+        return orderRepository.findByBuyerId(userId).stream()
+                .filter(o -> o.getProduct() != null && productId.equals(o.getProduct().getId()))
+                .filter(o -> o.getStatus() == OrderStatus.DELIVERED || o.getStatus() == OrderStatus.COMPLETED)
+                .filter(o -> !reviewRepository.existsByOrderIdAndReviewerIdAndReviewType(
+                        o.getId(), userId, ReviewType.PRODUCT))
+                .map(OrderDto::fromEntity)
                 .toList();
     }
 

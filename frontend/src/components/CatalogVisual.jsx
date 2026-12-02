@@ -11,6 +11,9 @@ export const resolveMediaUrl = (url) => {
 };
 export const CatalogVisual = ({ title, category, imageUrl, className = 'h-40 w-full', }) => {
     const [imgFailed, setImgFailed] = React.useState(false);
+    React.useEffect(() => {
+        setImgFailed(false);
+    }, [imageUrl]);
     const resolved = resolveMediaUrl(imageUrl);
     if (resolved && !imgFailed) {
         return (<img src={resolved} alt={title} onError={() => setImgFailed(true)} className={`object-cover bg-slate-100 ${className}`}/>);

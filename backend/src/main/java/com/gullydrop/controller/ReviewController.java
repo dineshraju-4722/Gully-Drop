@@ -3,6 +3,7 @@ package com.gullydrop.controller;
 import com.gullydrop.dto.buyer.ReviewDto;
 import com.gullydrop.dto.buyer.ReviewRequest;
 import com.gullydrop.dto.common.ApiResponse;
+import com.gullydrop.dto.order.OrderDto;
 import com.gullydrop.security.UserPrincipal;
 import com.gullydrop.service.BuyerEngagementService;
 import jakarta.validation.Valid;
@@ -46,5 +47,14 @@ public class ReviewController {
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable Long orderId) {
         return ResponseEntity.ok(ApiResponse.success(engagementService.getOrderReviews(principal.getId(), orderId), "Order reviews retrieved"));
+    }
+
+    @GetMapping("/eligible-orders/{productId}")
+    public ResponseEntity<ApiResponse<List<OrderDto>>> getEligibleOrdersForProductReview(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long productId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                engagementService.getEligibleProductReviewOrders(principal.getId(), productId),
+                "Eligible orders retrieved"));
     }
 }
