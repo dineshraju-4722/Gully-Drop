@@ -66,31 +66,44 @@ const MapClickObserver = ({ onPick }) => {
   return null;
 };
 
-const MapViewportController = ({ points, focusPoint }) => {
+const MapViewportController = ({ points, focusLat, focusLng, focusAccuracy, focusSeq }) => {
   const map = useMap();
 
+  const uniquePoints = useMemo(() => {
+    const seen = new Set();
+    const deduped = [];
+    for (const p of points) {
+      if (!Array.isArray(p) || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) continue;
+      const key = `${p[0].toFixed(4)},${p[1].toFixed(4)}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        deduped.push([p[0], p[1]]);
+      }
+    }
+    return deduped;
+  }, [points]);
+
   const signature = useMemo(
-    () =>
-      points
-        .filter((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]))
-        .map((p) => `${p[0].toFixed(4)},${p[1].toFixed(4)}`)
-        .join('|'),
-    [points]
+    () => uniquePoints.map((p) => `${p[0].toFixed(4)},${p[1].toFixed(4)}`).join('|'),
+    [uniquePoints]
   );
 
   useEffect(() => {
-    const valid = points.filter(
-      (p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])
-    );
-    if (valid.length >= 2) {
-      const bounds = L.latLngBounds(valid.map((p) => [p[0], p[1]]));
+    if (uniquePoints.length >= 2) {
+      const bounds = L.latLngBounds(uniquePoints);
       map.fitBounds(bounds, { padding: [46, 46], maxZoom: 15 });
-    } else if (valid.length === 1) {
-      map.setView(valid[0], Math.max(map.getZoom(), 14));
-    } else if (focusPoint && Number.isFinite(focusPoint[0]) && Number.isFinite(focusPoint[1])) {
-      map.setView(focusPoint, 14);
+    } else if (uniquePoints.length === 1) {
+      const zoom = focusAccuracy != null && focusAccuracy <= 100 ? 16 : 14;
+      map.setView(uniquePoints[0], Math.max(map.getZoom(), zoom));
     }
-  }, [signature, map, focusPoint]);
+  }, [signature, map]);
+
+  useEffect(() => {
+    if (focusSeq > 0 && Number.isFinite(focusLat) && Number.isFinite(focusLng)) {
+      const targetZoom = focusAccuracy != null && focusAccuracy <= 100 ? 16 : focusAccuracy > 1500 ? 12 : 15;
+      map.setView([focusLat, focusLng], targetZoom);
+    }
+  }, [focusSeq, focusLat, focusLng, focusAccuracy, map]);
 
   return null;
 };
@@ -147,14 +160,18 @@ export const MapLocationPicker = ({
   const [showDropdown, setShowDropdown] = useState(false);
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState(null);
+  const [geoNotice, setGeoNotice] = useState(null);
+  const [coarseCandidate, setCoarseCandidate] = useState(null);
   const [reverseNote, setReverseNote] = useState(null);
   const [reverseBusy, setReverseBusy] = useState(false);
   const [currentUserPin, setCurrentUserPin] = useState(null);
+  const [gpsFocusSeq, setGpsFocusSeq] = useState(0);
 
   const isRoute = mode === 'route';
 
   const applyCoordinates = async (target, latitude, longitude, knownAddress = null) => {
     setReverseNote(null);
+    setCoarseCandidate(null);
     let resolvedAddress = knownAddress;
 
     if (!resolvedAddress) {
@@ -239,6 +256,8 @@ export const MapLocationPicker = ({
 
   const handleUseCurrentLocation = async () => {
     setGeoError(null);
+    setGeoNotice(null);
+    setCoarseCandidate(null);
     setSearchFeedback(null);
     setLocating(true);
     try {
@@ -248,9 +267,27 @@ export const MapLocationPicker = ({
         longitude: gps.longitude,
         accuracyMeters: gps.accuracyMeters,
       });
+      setGpsFocusSeq((n) => n + 1);
+
+      if (gps.isCoarse && gps.accuracyMeters != null) {
+        const km = (gps.accuracyMeters / 1000).toFixed(1);
+        setCoarseCandidate(gps);
+        setGeoError(
+          `Device only returned a coarse network/IP estimate (±${km} km), which may be far from your real location. Click your exact spot on the map or search your street instead.`
+        );
+        return;
+      }
+
       const target = isRoute ? 'origin' : 'single';
       if (isRoute) setActiveTarget('origin');
       await applyCoordinates(target, gps.latitude, gps.longitude);
+      if (gps.accuracyMeters != null) {
+        setGeoNotice(
+          gps.accuracyMeters <= 100
+            ? `Current location pinned cleanly (±${gps.accuracyMeters}m accuracy). Drag pin anytime to fine-tune.`
+            : `Approximate location pinned (±${gps.accuracyMeters}m). Drag pin on the map if needed.`
+        );
+      }
     } catch (err) {
       setGeoError(err.message || 'Unable to detect your current location.');
     } finally {
@@ -258,11 +295,26 @@ export const MapLocationPicker = ({
     }
   };
 
+  const handleConfirmCoarseLocation = async () => {
+    if (!coarseCandidate) return;
+    const gps = coarseCandidate;
+    setCoarseCandidate(null);
+    setGeoError(null);
+    const target = isRoute ? 'origin' : 'single';
+    if (isRoute) setActiveTarget('origin');
+    await applyCoordinates(target, gps.latitude, gps.longitude);
+    setGeoNotice(
+      `Applied approximate device location (±${(gps.accuracyMeters / 1000).toFixed(1)} km). Drag pin on the map to adjust.`
+    );
+  };
+
   const handleClearLocations = () => {
     setSearchResults([]);
     setShowDropdown(false);
     setSearchFeedback(null);
     setGeoError(null);
+    setGeoNotice(null);
+    setCoarseCandidate(null);
     setReverseNote(null);
     if (isRoute) {
       setActiveTarget('origin');
@@ -330,7 +382,10 @@ export const MapLocationPicker = ({
 
           <MapViewportController
             points={boundsPoints}
-            focusPoint={currentUserPin ? [currentUserPin.latitude, currentUserPin.longitude] : null}
+            focusLat={currentUserPin?.latitude}
+            focusLng={currentUserPin?.longitude}
+            focusAccuracy={currentUserPin?.accuracyMeters}
+            focusSeq={gpsFocusSeq}
           />
           <MapClickObserver
             onPick={(lat, lng) => applyCoordinates(isRoute ? activeTarget : 'single', lat, lng)}
@@ -382,7 +437,21 @@ export const MapLocationPicker = ({
               />
             )}
 
-          {/* Browser GPS Indicator */}
+          {/* Browser GPS Indicator + Accuracy Halo */}
+          {currentUserPin && currentUserPin.accuracyMeters != null && (
+            <Circle
+              center={[currentUserPin.latitude, currentUserPin.longitude]}
+              radius={Math.min(currentUserPin.accuracyMeters, 25000)}
+              pathOptions={{
+                color: '#0284C7',
+                weight: 1.5,
+                dashArray: '4, 4',
+                opacity: 0.55,
+                fillColor: '#38BDF8',
+                fillOpacity: 0.12,
+              }}
+            />
+          )}
           {currentUserPin && (
             <Marker
               position={[currentUserPin.latitude, currentUserPin.longitude]}
@@ -661,10 +730,28 @@ export const MapLocationPicker = ({
       {(searchFeedback || geoError || reverseNote || routePreviewError) && (
         <div
           role="alert"
-          className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-start gap-2"
+          className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex flex-wrap items-start justify-between gap-2"
         >
-          <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-          <span>{routePreviewError || geoError || searchFeedback || reverseNote}</span>
+          <div className="flex items-start gap-2 flex-1 min-w-[200px]">
+            <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+            <span>{routePreviewError || geoError || searchFeedback || reverseNote}</span>
+          </div>
+          {coarseCandidate && (
+            <button
+              type="button"
+              onClick={handleConfirmCoarseLocation}
+              className="px-2.5 py-1 rounded-lg bg-amber-900 text-white text-[11px] font-semibold hover:bg-amber-800 cursor-pointer shrink-0"
+            >
+              Use Approximate Spot Anyway
+            </button>
+          )}
+        </div>
+      )}
+
+      {!geoError && geoNotice && (
+        <div className="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-950 flex items-center gap-2">
+          <LocateFixed className="w-4 h-4 text-sky-700 shrink-0" />
+          <span>{geoNotice}</span>
         </div>
       )}
     </div>

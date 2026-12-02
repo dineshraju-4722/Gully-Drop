@@ -182,6 +182,12 @@ export const OrderTrackingPage = () => {
             return;
         setSharingLiveGps(true);
         geoWatchIdRef.current = navigator.geolocation.watchPosition(async (pos) => {
+            const acc = pos.coords.accuracy;
+            if (typeof acc === 'number' && acc > 1500) {
+                setGpsError(`Waiting for accurate GPS fix (current browser estimate ±${(acc / 1000).toFixed(1)} km is too coarse to broadcast).`);
+                return;
+            }
+            setGpsError(null);
             try {
                 await apiClient.post('/api/tracking/gps', {
                     commuterId: user.id,
@@ -190,7 +196,7 @@ export const OrderTrackingPage = () => {
                     longitude: pos.coords.longitude,
                     speed: pos.coords.speed != null ? Math.round(pos.coords.speed * 3.6) : 0,
                     heading: pos.coords.heading ?? 0,
-                    accuracy: pos.coords.accuracy ?? 10,
+                    accuracy: acc ?? 10,
                 });
             }
             catch {
@@ -199,7 +205,7 @@ export const OrderTrackingPage = () => {
         }, (err) => {
             setGpsError(err.message || 'Location permission denied.');
             setSharingLiveGps(false);
-        }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 });
+        }, { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
     };
     const isCommuter = user && order && user.id === order.commuterId;
     if (loading) {

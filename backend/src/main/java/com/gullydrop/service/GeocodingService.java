@@ -243,6 +243,7 @@ public class GeocodingService {
             String locality = firstNonBlank(
                     addr.path("neighbourhood").asText(""),
                     addr.path("suburb").asText(""),
+                    addr.path("residential").asText(""),
                     addr.path("quarter").asText(""),
                     addr.path("city_district").asText(""));
             String city = firstNonBlank(
@@ -250,11 +251,16 @@ public class GeocodingService {
                     addr.path("town").asText(""),
                     addr.path("village").asText(""),
                     addr.path("state_district").asText(""));
+            String houseNum = addr.path("house_number").asText("").trim();
+            String road = addr.path("road").asText("").trim();
+            String streetLine = (!houseNum.isEmpty() && !road.isEmpty())
+                    ? houseNum + " " + road
+                    : road;
             String primaryFeature = firstNonBlank(
                     item.path("name").asText(""),
                     addr.path("amenity").asText(""),
                     addr.path("building").asText(""),
-                    addr.path("road").asText(""),
+                    streetLine,
                     locality);
 
             String shortLabel = buildShortLabel(primaryFeature, locality, city, displayName);
