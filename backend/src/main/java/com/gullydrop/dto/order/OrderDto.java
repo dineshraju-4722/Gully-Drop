@@ -49,7 +49,8 @@ public class OrderDto {
     private Instant updatedAt;
 
     public static OrderDto fromEntity(Order order) {
-        if (order == null) return null;
+        if (order == null)
+            return null;
         BigDecimal item = order.getItemAmount() != null ? order.getItemAmount() : BigDecimal.ZERO;
         BigDecimal fee = order.getDeliveryFee() != null ? order.getDeliveryFee() : BigDecimal.ZERO;
         return OrderDto.builder()
@@ -70,8 +71,12 @@ public class OrderDto {
                 .dropLatitude(order.getDropLocation() != null ? order.getDropLocation().getY() : null)
                 .dropLongitude(order.getDropLocation() != null ? order.getDropLocation().getX() : null)
                 .dropAddress(order.getDropAddress())
-                .pickupLatitude(order.getProduct().getPickupLocation() != null ? order.getProduct().getPickupLocation().getY() : null)
-                .pickupLongitude(order.getProduct().getPickupLocation() != null ? order.getProduct().getPickupLocation().getX() : null)
+                .pickupLatitude(
+                        order.getProduct().getPickupLocation() != null ? order.getProduct().getPickupLocation().getY()
+                                : null)
+                .pickupLongitude(
+                        order.getProduct().getPickupLocation() != null ? order.getProduct().getPickupLocation().getX()
+                                : null)
                 .pickupAddress(order.getProduct().getPickupAddress())
                 .status(order.getStatus())
                 .pickupPhotoUrl(order.getPickupPhotoUrl())
