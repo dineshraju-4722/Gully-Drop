@@ -46,10 +46,10 @@ public class ProductService {
     private final SellerStoreRepository sellerStoreRepository;
 
     public ProductService(ProductRepository productRepository,
-                          UserRepository userRepository,
-                          ReviewRepository reviewRepository,
-                          OrderRepository orderRepository,
-                          SellerStoreRepository sellerStoreRepository) {
+            UserRepository userRepository,
+            ReviewRepository reviewRepository,
+            OrderRepository orderRepository,
+            SellerStoreRepository sellerStoreRepository) {
         this.productRepository = productRepository;
         this.userRepository = userRepository;
         this.reviewRepository = reviewRepository;
@@ -72,7 +72,8 @@ public class ProductService {
                 ? request.getStockQuantity()
                 : 25;
         String joinedGallery = request.getGalleryUrls() != null && !request.getGalleryUrls().isEmpty()
-                ? request.getGalleryUrls().stream().map(String::trim).filter(s -> !s.isBlank()).collect(Collectors.joining("\n"))
+                ? request.getGalleryUrls().stream().map(String::trim).filter(s -> !s.isBlank())
+                        .collect(Collectors.joining("\n"))
                 : null;
 
         Product product = Product.builder()
@@ -104,14 +105,14 @@ public class ProductService {
 
     @Transactional(readOnly = true)
     public List<ProductDto> searchProducts(String query,
-                                           String category,
-                                           PackageTier packageTier,
-                                           BigDecimal minPrice,
-                                           BigDecimal maxPrice,
-                                           BigDecimal minRating,
-                                           Boolean inStockOnly,
-                                           Long sellerId,
-                                           String sort) {
+            String category,
+            PackageTier packageTier,
+            BigDecimal minPrice,
+            BigDecimal maxPrice,
+            BigDecimal minRating,
+            Boolean inStockOnly,
+            Long sellerId,
+            String sort) {
         Specification<Product> spec = (root, criteriaQuery, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             predicates.add(cb.isTrue(root.get("isAvailable")));
@@ -122,8 +123,7 @@ public class ProductService {
                         cb.like(cb.lower(root.get("title")), pattern),
                         cb.like(cb.lower(root.get("description")), pattern),
                         cb.like(cb.lower(root.get("category")), pattern),
-                        cb.like(cb.lower(root.get("pickupAddress")), pattern)
-                ));
+                        cb.like(cb.lower(root.get("pickupAddress")), pattern)));
             }
             if (category != null && !category.isBlank() && !"ALL".equalsIgnoreCase(category.trim())) {
                 predicates.add(cb.equal(cb.lower(root.get("category")), category.trim().toLowerCase()));
@@ -183,18 +183,23 @@ public class ProductService {
                         cb.like(cb.lower(root.get("title")), pattern),
                         cb.like(cb.lower(root.get("description")), pattern),
                         cb.like(cb.lower(root.get("category")), pattern),
-                        cb.like(cb.lower(root.get("pickupAddress")), pattern)
-                ));
+                        cb.like(cb.lower(root.get("pickupAddress")), pattern)));
             }
             if (category != null && !category.isBlank() && !"ALL".equalsIgnoreCase(category.trim())) {
                 predicates.add(cb.equal(cb.lower(root.get("category")), category.trim().toLowerCase()));
             }
-            if (packageTier != null) predicates.add(cb.equal(root.get("packageTier"), packageTier));
-            if (minPrice != null) predicates.add(cb.greaterThanOrEqualTo(root.get("price"), minPrice));
-            if (maxPrice != null) predicates.add(cb.lessThanOrEqualTo(root.get("price"), maxPrice));
-            if (minRating != null) predicates.add(cb.greaterThanOrEqualTo(root.get("averageRating"), minRating));
-            if (Boolean.TRUE.equals(inStockOnly)) predicates.add(cb.greaterThan(root.get("stockQuantity"), 0));
-            if (sellerId != null) predicates.add(cb.equal(root.get("seller").get("id"), sellerId));
+            if (packageTier != null)
+                predicates.add(cb.equal(root.get("packageTier"), packageTier));
+            if (minPrice != null)
+                predicates.add(cb.greaterThanOrEqualTo(root.get("price"), minPrice));
+            if (maxPrice != null)
+                predicates.add(cb.lessThanOrEqualTo(root.get("price"), maxPrice));
+            if (minRating != null)
+                predicates.add(cb.greaterThanOrEqualTo(root.get("averageRating"), minRating));
+            if (Boolean.TRUE.equals(inStockOnly))
+                predicates.add(cb.greaterThan(root.get("stockQuantity"), 0));
+            if (sellerId != null)
+                predicates.add(cb.equal(root.get("seller").get("id"), sellerId));
             return cb.and(predicates.toArray(new Predicate[0]));
         };
         Sort springSort = switch (sort != null ? sort.trim().toLowerCase() : "newest") {
@@ -216,7 +221,8 @@ public class ProductService {
         if (query == null || query.isBlank()) {
             return List.of();
         }
-        return productRepository.findTop8ByTitleContainingIgnoreCaseAndIsAvailableTrueOrderByTitleAsc(query.trim()).stream()
+        return productRepository.findTop8ByTitleContainingIgnoreCaseAndIsAvailableTrueOrderByTitleAsc(query.trim())
+                .stream()
                 .map(p -> {
                     Map<String, Object> entry = new LinkedHashMap<>();
                     entry.put("id", p.getId());
@@ -255,7 +261,8 @@ public class ProductService {
                 .map(ProductDto::fromEntity)
                 .toList();
 
-        List<Review> sellerReviews = reviewRepository.findByTargetUserIdAndReviewTypeOrderByCreatedAtDesc(sellerId, ReviewType.SELLER);
+        List<Review> sellerReviews = reviewRepository.findByTargetUserIdAndReviewTypeOrderByCreatedAtDesc(sellerId,
+                ReviewType.SELLER);
         BigDecimal avgRating = sellerReviews.isEmpty()
                 ? BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP)
                 : BigDecimal.valueOf(sellerReviews.stream().mapToInt(Review::getRating).average().orElse(0.0))
@@ -275,9 +282,12 @@ public class ProductService {
                 .productCount(products.size())
                 .averageSellerRating(avgRating)
                 .sellerReviewCount(sellerReviews.size())
-                .pickupAddress(storeProfile != null ? storeProfile.getAddressLine() : (first != null ? first.getPickupAddress() : null))
-                .pickupLatitude(storeProfile != null ? storeProfile.getLatitude() : (first != null ? first.getPickupLatitude() : null))
-                .pickupLongitude(storeProfile != null ? storeProfile.getLongitude() : (first != null ? first.getPickupLongitude() : null))
+                .pickupAddress(storeProfile != null ? storeProfile.getAddressLine()
+                        : (first != null ? first.getPickupAddress() : null))
+                .pickupLatitude(storeProfile != null ? storeProfile.getLatitude()
+                        : (first != null ? first.getPickupLatitude() : null))
+                .pickupLongitude(storeProfile != null ? storeProfile.getLongitude()
+                        : (first != null ? first.getPickupLongitude() : null))
                 .tagline(storeProfile != null ? storeProfile.getTagline() : null)
                 .description(storeProfile != null ? storeProfile.getDescription() : null)
                 .primaryCategory(storeProfile != null ? storeProfile.getPrimaryCategory() : null)
@@ -322,7 +332,8 @@ public class ProductService {
             product.setPickupAddress(request.getPickupAddress().trim());
         }
         if (request.getPickupLatitude() != null && request.getPickupLongitude() != null) {
-            product.setPickupLocation(GeometryUtils.createPoint(request.getPickupLongitude(), request.getPickupLatitude()));
+            product.setPickupLocation(
+                    GeometryUtils.createPoint(request.getPickupLongitude(), request.getPickupLatitude()));
         }
         if (request.getStockQuantity() != null) {
             product.setStockQuantity(request.getStockQuantity());
