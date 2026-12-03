@@ -83,7 +83,8 @@ public class OrderController {
     }
 
     @GetMapping("/buyer")
-    public ResponseEntity<ApiResponse<List<OrderDto>>> getBuyerOrders(@AuthenticationPrincipal UserPrincipal principal) {
+    public ResponseEntity<ApiResponse<List<OrderDto>>> getBuyerOrders(
+            @AuthenticationPrincipal UserPrincipal principal) {
         List<OrderDto> orders = orderService.getBuyerOrders(principal.getId());
         return ResponseEntity.ok(ApiResponse.success(orders, "Buyer orders retrieved"));
     }
@@ -99,27 +100,38 @@ public class OrderController {
     }
 
     @GetMapping("/seller")
-    public ResponseEntity<ApiResponse<List<OrderDto>>> getSellerOrders(@AuthenticationPrincipal UserPrincipal principal) {
+    public ResponseEntity<ApiResponse<List<OrderDto>>> getSellerOrders(
+            @AuthenticationPrincipal UserPrincipal principal) {
         List<OrderDto> orders = orderService.getSellerOrders(principal.getId());
         return ResponseEntity.ok(ApiResponse.success(orders, "Seller orders retrieved"));
     }
 
     @GetMapping("/commuter")
-    public ResponseEntity<ApiResponse<List<OrderDto>>> getCommuterOrders(@AuthenticationPrincipal UserPrincipal principal) {
+    public ResponseEntity<ApiResponse<List<OrderDto>>> getCommuterOrders(
+            @AuthenticationPrincipal UserPrincipal principal) {
         List<OrderDto> orders = orderService.getCommuterOrders(principal.getId());
         return ResponseEntity.ok(ApiResponse.success(orders, "Commuter deliveries retrieved"));
     }
 
-    @GetMapping({"/my-orders", "/my"})
+    @GetMapping({ "/my-orders", "/my" })
     public ResponseEntity<ApiResponse<List<OrderDto>>> getMyOrders(@AuthenticationPrincipal UserPrincipal principal) {
         List<OrderDto> buyerOrders = orderService.getBuyerOrders(principal.getId());
         List<OrderDto> sellerOrders = orderService.getSellerOrders(principal.getId());
         List<OrderDto> commuterOrders = orderService.getCommuterOrders(principal.getId());
         Set<Long> seen = new HashSet<>();
         List<OrderDto> all = new ArrayList<>();
-        for (OrderDto o : buyerOrders) { if (seen.add(o.getId())) all.add(o); }
-        for (OrderDto o : sellerOrders) { if (seen.add(o.getId())) all.add(o); }
-        for (OrderDto o : commuterOrders) { if (seen.add(o.getId())) all.add(o); }
+        for (OrderDto o : buyerOrders) {
+            if (seen.add(o.getId()))
+                all.add(o);
+        }
+        for (OrderDto o : sellerOrders) {
+            if (seen.add(o.getId()))
+                all.add(o);
+        }
+        for (OrderDto o : commuterOrders) {
+            if (seen.add(o.getId()))
+                all.add(o);
+        }
         return ResponseEntity.ok(ApiResponse.success(all, "All personal orders retrieved"));
     }
 }
