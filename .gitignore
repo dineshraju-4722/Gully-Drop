@@ -30,6 +30,11 @@ frontend/test-results/
 .impeccable/review/
 .impeccable/config.local.json
 
+# Local AI development tooling
+.agents/
+.gemini/
+skills-lock.json
+
 # Environment & Local secrets
 .env
 .env.local
