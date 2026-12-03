@@ -81,7 +81,8 @@ public class GeocodingService {
         int limit = requestedLimit == null ? 6 : Math.max(1, Math.min(8, requestedLimit));
 
         if ("NONE".equals(provider) || "DISABLED".equals(provider)) {
-            return unavailableResponse("Address search is disabled in this environment. Pin a location directly on the map.");
+            return unavailableResponse(
+                    "Address search is disabled in this environment. Pin a location directly on the map.");
         }
 
         String cacheKey = "search:" + normalizedQuery.toLowerCase(Locale.ROOT) + ":" + limit;
@@ -111,7 +112,8 @@ public class GeocodingService {
             URI requestUri = uriBuilder.build().encode().toUri();
             ResponseEntity<String> response = executeGet(requestUri);
             if (!response.getStatusCode().is2xxSuccessful() || response.getBody() == null) {
-                return unavailableResponse("Address search service returned an unexpected response. Try again or pick directly on the map.");
+                return unavailableResponse(
+                        "Address search service returned an unexpected response. Try again or pick directly on the map.");
             }
 
             JsonNode arrayNode = objectMapper.readTree(response.getBody());
@@ -130,14 +132,17 @@ public class GeocodingService {
                     .attribution(OSM_ATTRIBUTION)
                     .available(true)
                     .cached(false)
-                    .errorMessage(results.isEmpty() ? "No matching places found. Try including city or nearby landmark, or click directly on the map." : null)
+                    .errorMessage(results.isEmpty()
+                            ? "No matching places found. Try including city or nearby landmark, or click directly on the map."
+                            : null)
                     .results(results)
                     .build();
             putInCache(cacheKey, payload);
             return payload;
         } catch (Exception ex) {
             log.warn("Geocoding search failed for query '{}': {}", normalizedQuery, ex.getMessage());
-            return unavailableResponse("Address search is temporarily unavailable. You can still click or drag markers on the map.");
+            return unavailableResponse(
+                    "Address search is temporarily unavailable. You can still click or drag markers on the map.");
         }
     }
 
@@ -145,7 +150,8 @@ public class GeocodingService {
         if (!Double.isFinite(latitude) || !Double.isFinite(longitude)
                 || latitude < -90.0 || latitude > 90.0
                 || longitude < -180.0 || longitude > 180.0) {
-            throw new BadRequestException("Coordinates must be within valid latitude (-90..90) and longitude (-180..180) bounds.");
+            throw new BadRequestException(
+                    "Coordinates must be within valid latitude (-90..90) and longitude (-180..180) bounds.");
         }
 
         if ("NONE".equals(provider) || "DISABLED".equals(provider)) {
@@ -200,7 +206,8 @@ public class GeocodingService {
             return payload;
         } catch (Exception ex) {
             log.warn("Reverse geocoding failed for {},{}: {}", latitude, longitude, ex.getMessage());
-            return unavailableResponse("Address lookup temporarily unavailable. Your pinned map location is preserved.");
+            return unavailableResponse(
+                    "Address lookup temporarily unavailable. Your pinned map location is preserved.");
         }
     }
 
@@ -344,5 +351,6 @@ public class GeocodingService {
         return (value == null || value.isBlank()) ? null : value.trim();
     }
 
-    private record CacheEntry(GeocodingResponse payload, Instant expiresAt) {}
+    private record CacheEntry(GeocodingResponse payload, Instant expiresAt) {
+    }
 }
