@@ -230,7 +230,7 @@ export const MapLocationPicker = ({
       setShowDropdown(false);
       setSearchFeedback(
         res.errorMessage ||
-          'Address search is unavailable right now. You can click directly on the map or drag markers.'
+        'Address search is unavailable right now. You can click directly on the map or drag markers.'
       );
       return;
     }
@@ -241,7 +241,7 @@ export const MapLocationPicker = ({
     if (list.length === 0) {
       setSearchFeedback(
         res.errorMessage ||
-          'No matching locations found. Try adding city/landmark name or select on the map.'
+        'No matching locations found. Try adding city/landmark name or select on the map.'
       );
     }
   };
@@ -533,9 +533,8 @@ export const MapLocationPicker = ({
         <div className="pointer-events-none absolute bottom-3 left-3 right-3 z-[400] flex flex-wrap items-center justify-between gap-2">
           <div className="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 border border-[#E2E8E4] shadow-sm text-[11px] font-semibold text-[#0E1F17]">
             <MapPin
-              className={`w-3.5 h-3.5 ${
-                !isRoute || activeTarget === 'origin' ? 'text-emerald-700' : 'text-rose-600'
-              }`}
+              className={`w-3.5 h-3.5 ${!isRoute || activeTarget === 'origin' ? 'text-emerald-700' : 'text-rose-600'
+                }`}
             />
             <span>
               {isRoute
@@ -584,11 +583,10 @@ export const MapLocationPicker = ({
           <button
             type="button"
             onClick={() => setActiveTarget('origin')}
-            className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-              activeTarget === 'origin'
+            className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${activeTarget === 'origin'
                 ? 'bg-emerald-50 border-emerald-600 text-emerald-950 ring-2 ring-emerald-600/15'
                 : 'bg-[#FAFBF9] border-[#E2E8E4] text-[#4A5D54] hover:text-[#0E1F17]'
-            }`}
+              }`}
           >
             <span className="w-2 h-2 rounded-full bg-emerald-600" />
             <span>Select Starting Location</span>
@@ -596,11 +594,10 @@ export const MapLocationPicker = ({
           <button
             type="button"
             onClick={() => setActiveTarget('destination')}
-            className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-              activeTarget === 'destination'
+            className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${activeTarget === 'destination'
                 ? 'bg-rose-50 border-rose-500 text-rose-950 ring-2 ring-rose-500/15'
                 : 'bg-[#FAFBF9] border-[#E2E8E4] text-[#4A5D54] hover:text-[#0E1F17]'
-            }`}
+              }`}
           >
             <span className="w-2 h-2 rounded-full bg-rose-600" />
             <span>Select Destination</span>
@@ -823,11 +820,10 @@ export const MapLocationPicker = ({
               }}
               readOnly={!origin}
               placeholder="Click map or search to set starting location"
-              className={`w-full px-3 py-2 rounded-xl border text-sm transition-colors ${
-                origin
+              className={`w-full px-3 py-2 rounded-xl border text-sm transition-colors ${origin
                   ? 'bg-white border-[#E2E8E4] text-[#0E1F17] focus:border-emerald-600 focus:outline-none'
                   : 'bg-[#FAFBF9] border-dashed border-[#CBD5CE] text-[#4A5D54] cursor-pointer'
-              }`}
+                }`}
             />
           </div>
 
@@ -856,11 +852,10 @@ export const MapLocationPicker = ({
               }}
               readOnly={!destination}
               placeholder="Click map or search to set destination"
-              className={`w-full px-3 py-2 rounded-xl border text-sm transition-colors ${
-                destination
+              className={`w-full px-3 py-2 rounded-xl border text-sm transition-colors ${destination
                   ? 'bg-white border-[#E2E8E4] text-[#0E1F17] focus:border-rose-500 focus:outline-none'
                   : 'bg-[#FAFBF9] border-dashed border-[#CBD5CE] text-[#4A5D54] cursor-pointer'
-              }`}
+                }`}
             />
           </div>
 
