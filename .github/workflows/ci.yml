@@ -19,7 +19,9 @@ jobs:
           cache: gradle
       - name: Run Backend Unit Tests
         working-directory: backend
-        run: ./gradlew test -x test --no-daemon && ./gradlew test --tests '*Unit*' --tests '*ControllerTest' --tests 'com.gullydrop.controller.*' --tests 'com.gullydrop.security.*' --tests 'com.gullydrop.service.ChatServiceTest' --tests 'com.gullydrop.service.storage.*' --tests 'com.gullydrop.websocket.*' --no-daemon
+        run: |
+          chmod +x gradlew
+          ./gradlew test --tests '*Unit*' --tests '*ControllerTest' --tests 'com.gullydrop.controller.*' --tests 'com.gullydrop.security.*' --tests 'com.gullydrop.service.ChatServiceTest' --tests 'com.gullydrop.service.CommuterRouteAndGeocodingTest' --tests 'com.gullydrop.service.storage.*' --tests 'com.gullydrop.websocket.*' --no-daemon
 
   backend-integration:
     name: PostGIS & Flyway Integration Suite
@@ -33,7 +35,9 @@ jobs:
           cache: gradle
       - name: Run PostGIS Testcontainers Integration Tests
         working-directory: backend
-        run: ./gradlew test --tests 'com.gullydrop.integration.*' --no-daemon
+        run: |
+          chmod +x gradlew
+          ./gradlew test --tests 'com.gullydrop.integration.*' --no-daemon
 
   frontend-ci:
     name: Frontend Unit Tests & Vite Build
