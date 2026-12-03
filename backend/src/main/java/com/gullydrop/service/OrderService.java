@@ -146,8 +146,7 @@ public class OrderService {
                     "ORDER_UPDATE",
                     "New order #" + order.getId() + " placed",
                     buyer.getFullName() + " ordered \"" + product.getTitle() + "\".",
-                    "/seller"
-            );
+                    "/seller");
         }
 
         return OrderDto.fromEntity(order);
@@ -193,15 +192,13 @@ public class OrderService {
                     "ORDER_UPDATE",
                     "Commuter assigned to Order #" + order.getId(),
                     commuter.getFullName() + " accepted your delivery.",
-                    "/tracking/" + order.getId()
-            );
+                    "/tracking/" + order.getId());
             notificationService.dispatchSafely(
                     order.getSeller().getId(),
                     "ORDER_UPDATE",
                     "Commuter en route for Order #" + order.getId(),
                     commuter.getFullName() + " matched for pickup of \"" + order.getProduct().getTitle() + "\".",
-                    "/seller"
-            );
+                    "/seller");
         }
 
         return OrderDto.fromEntity(order);
@@ -259,15 +256,13 @@ public class OrderService {
                     "ESCROW_EVENT",
                     "Order #" + orderId + " cancelled & refunded",
                     "Full escrow payment was released back to your wallet.",
-                    "/wallet"
-            );
+                    "/wallet");
             notificationService.dispatchSafely(
                     order.getSeller().getId(),
                     "ORDER_UPDATE",
                     "Order #" + orderId + " cancelled",
                     "Order was cancelled before pickup; inventory stock has been restored.",
-                    "/seller"
-            );
+                    "/seller");
         }
 
         return OrderDto.fromEntity(order);
