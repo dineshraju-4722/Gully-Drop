@@ -41,7 +41,7 @@ public class UserController {
         this.environment = environment;
     }
 
-    @PostMapping({"/kyc/submit", "/kyc"})
+    @PostMapping({ "/kyc/submit", "/kyc" })
     public ResponseEntity<ApiResponse<UserDto>> submitKyc(
             @AuthenticationPrincipal UserPrincipal principal,
             @Valid @RequestBody KycSubmitRequest request) {
@@ -49,7 +49,7 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success(updated, "KYC documents submitted successfully"));
     }
 
-    @PostMapping({"/kyc/verify-demo", "/demo/verify-kyc/{userId}"})
+    @PostMapping({ "/kyc/verify-demo", "/demo/verify-kyc/{userId}" })
     public ResponseEntity<ApiResponse<UserDto>> verifyKycDemo(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable(required = false) Long userId) {
@@ -64,7 +64,7 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success(updated, "KYC verified in demo mode"));
     }
 
-    @PostMapping({"/roles/add", "/roles"})
+    @PostMapping({ "/roles/add", "/roles" })
     public ResponseEntity<ApiResponse<UserDto>> addRole(
             @AuthenticationPrincipal UserPrincipal principal,
             @Valid @RequestBody AddRoleRequest request) {
@@ -85,13 +85,13 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success(trust, "User trust status retrieved"));
     }
 
-    @GetMapping({"/me", "/profile"})
+    @GetMapping({ "/me", "/profile" })
     public ResponseEntity<ApiResponse<UserDto>> getMyProfile(@AuthenticationPrincipal UserPrincipal principal) {
         UserDto user = userService.getUserProfile(principal.getId());
         return ResponseEntity.ok(ApiResponse.success(user, "User profile retrieved"));
     }
 
-    @PutMapping({"/me", "/profile"})
+    @PutMapping({ "/me", "/profile" })
     public ResponseEntity<ApiResponse<UserDto>> updateMyProfile(
             @AuthenticationPrincipal UserPrincipal principal,
             @Valid @RequestBody UpdateProfileRequest request) {
@@ -112,7 +112,8 @@ public class UserController {
     public ResponseEntity<ApiResponse<UserDto>> getUserProfile(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable Long id) {
-        boolean isOwnerOrAdmin = principal != null && (principal.getId().equals(id) || principal.getRoles().contains(com.gullydrop.enums.Role.ADMIN));
+        boolean isOwnerOrAdmin = principal != null
+                && (principal.getId().equals(id) || principal.getRoles().contains(com.gullydrop.enums.Role.ADMIN));
         UserDto user = isOwnerOrAdmin ? userService.getUserProfile(id) : userService.getPublicUserProfile(id);
         return ResponseEntity.ok(ApiResponse.success(user, "User profile retrieved"));
     }
